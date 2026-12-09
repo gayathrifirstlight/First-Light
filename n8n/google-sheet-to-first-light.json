@@ -1,0 +1,222 @@
+{
+  "name": "First Light: Google Sheet orders",
+  "nodes": [
+    {
+      "id": "a1f0c2d4-0001-4c1a-9e01-000000000001",
+      "name": "Every 30 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1f0c2d4-0002-4c1a-9e01-000000000002",
+      "name": "Test it now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a1f0c2d4-0003-4c1a-9e01-000000000003",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "firstLightAddress",
+              "value": "https://PASTE-YOUR-FIRST-LIGHT-ADDRESS-HERE/api/sync/google-sheet",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "connectionCode",
+              "value": "PASTE-YOUR-CONNECTION-CODE-HERE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1f0c2d4-0004-4c1a-9e01-000000000004",
+      "name": "Read your order sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "SERIAL_NUMBER"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a1f0c2d4-0005-4c1a-9e01-000000000005",
+      "name": "Bundle the rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Puts every row of the sheet into one package for First Light.\nlet sheetName = null;\ntry {\n  sheetName = $('Read your order sheet').params.sheetName?.cachedResultName ?? null;\n} catch (e) {}\nreturn [{ json: { sheetName, rows: $input.all().map((item) => item.json) } }];\n"
+      }
+    },
+    {
+      "id": "a1f0c2d4-0006-4c1a-9e01-000000000006",
+      "name": "Send to First Light",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Your settings').item.json.firstLightAddress.trim() }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Your settings').item.json.connectionCode.trim() }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "a1f0c2d4-0007-4c1a-9e01-000000000007",
+      "name": "How to set this up",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -380
+      ],
+      "parameters": {
+        "width": 1180,
+        "height": 340,
+        "color": 4,
+        "content": "## Google Sheet → First Light\nEvery 30 minutes this copies your order sheet into First Light. Your sheet is only read, never changed.\n\n**1. Your settings:** open it and paste the address and the connection code from First Light's **Google Sheet** page.\n\n**2. Read your order sheet:** click *Credential* → *Create new* → *Sign in with Google*. Then pick your spreadsheet and the tab with your orders from the lists.\n\n**3.** Click **Execute workflow** (or **Test workflow**) at the bottom. All boxes should turn green. Check First Light's **Orders** page.\n\n**4.** Switch the workflow to **Active** (top right) so it keeps running on its own.\n\nFull guide: GOOGLE-SHEETS.md in the First Light code."
+      }
+    }
+  ],
+  "connections": {
+    "Every 30 minutes": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test it now": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "Read your order sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read your order sheet": {
+      "main": [
+        [
+          {
+            "node": "Bundle the rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bundle the rows": {
+      "main": [
+        [
+          {
+            "node": "Send to First Light",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

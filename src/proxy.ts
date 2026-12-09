@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 // Pages you must be logged in to see.
-const PROTECTED = ["/dashboard", "/import", "/orders"];
+const PROTECTED = ["/dashboard", "/import", "/orders", "/sheets"];
 
 /** Runs before each page: keeps the login session fresh and guards private pages. */
 export async function proxy(request: NextRequest) {

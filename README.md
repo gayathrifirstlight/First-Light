@@ -12,6 +12,7 @@ Google Sheet sellers already keep.
 |---|---|
 | Sign up / log in | Email + password accounts through Supabase. Private pages need a login. |
 | Spreadsheet import (`/import`) | Upload .xlsx or .csv → AI suggests what each column means → seller confirms → rows that are unclear are flagged for the seller instead of guessed → orders are saved. |
+| Google Sheet sync (`/sheets`) | Connect a seller's Google Sheet once. n8n reads it every 30 minutes and First Light keeps a fresh copy of those orders, using the same tidy-up and flagging as the upload. Setup: **[GOOGLE-SHEETS.md](GOOGLE-SHEETS.md)**. |
 | Orders (`/orders`) and Overview (`/dashboard`) | The imported orders, totals, sales by channel and how many orders are waiting for payment. |
 
 ### How the import handles messy sheets
@@ -50,6 +51,11 @@ npm run dev                  # open http://localhost:3000
 ```
 src/app/                 pages (login, signup, dashboard, import, orders)
 src/app/api/import/      reads an uploaded file and suggests a mapping
+src/app/api/sync/        receives a Google Sheet from n8n and saves its orders
+src/app/sheets/          the Google Sheet page (connection code, column choices)
+src/lib/sync/            turns what n8n sends into the importer's rows
+n8n/                     the n8n workflow to import (Google Sheet → First Light)
+templates/               a starter order sheet for sellers
 src/lib/import/          the import logic (reading, finding the table, mapping, flagging)
 src/lib/supabase/        login/session helpers
 supabase/migrations/     database tables

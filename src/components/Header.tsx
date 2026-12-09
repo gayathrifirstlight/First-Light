@@ -24,6 +24,7 @@ export default async function Header() {
             <Link href="/dashboard">Overview</Link>
             <Link href="/orders">Orders</Link>
             <Link href="/import">Import</Link>
+            <Link href="/sheets">Google Sheet</Link>
             <form action={signOut} className="ml-auto flex items-center gap-3">
               <span className="hidden text-muted sm:inline">{email}</span>
               <button className="btn-secondary py-1">Log out</button>

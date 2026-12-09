@@ -55,3 +55,8 @@ Open http://localhost:3000, sign up, then go to **Import** and upload
 Vercel (https://vercel.com) is the easiest: import the GitHub repo, add the same three keys under
 **Settings → Environment Variables**, and deploy. Then add the Vercel address to Supabase's
 **URL Configuration**.
+
+## Connecting Google Sheets (n8n)
+
+See **[GOOGLE-SHEETS.md](GOOGLE-SHEETS.md)**. It needs one more database step, First Light online,
+and the Supabase **secret** key (`SUPABASE_SECRET_KEY`).

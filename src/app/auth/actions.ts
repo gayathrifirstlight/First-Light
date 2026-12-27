@@ -25,7 +25,8 @@ export async function logIn(_prev: AuthState, formData: FormData): Promise<AuthS
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const businessName = String(formData.get("business_name") ?? "").trim();
+  const businessName = String(formData.get("business_name") ?? "").trim().slice(0, 100);
+  const category = String(formData.get("category") ?? "").trim().slice(0, 100);
   if (password.length < 8) return { error: "Please use a password with at least 8 characters." };
 
   const supabase = await createClient();
@@ -34,7 +35,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     email,
     password,
     options: {
-      data: { business_name: businessName },
+      data: { business_name: businessName, category },
       emailRedirectTo: `${origin}/auth/confirm?next=/dashboard`,
     },
   });

@@ -12,6 +12,9 @@ import {
   type MappingTarget,
   type NormalizedOrder,
 } from "@/lib/import/types";
+import { rupees } from "@/lib/format";
+import { shortDate } from "@/lib/shop/dates";
+import type { ExportSummary } from "@/app/api/import/preview/route";
 import { saveImport } from "./actions";
 
 type Preview = {
@@ -21,7 +24,7 @@ type Preview = {
   suggestion: MappingSuggestion & { note?: string };
 };
 
-type Step = "upload" | "mapping" | "review" | "done";
+type Step = "upload" | "mapping" | "review" | "export" | "done";
 
 const TARGETS: MappingTarget[] = [...ORDER_FIELDS, "ignore"];
 
@@ -33,7 +36,8 @@ export default function ImportWizard() {
   const [orders, setOrders] = useState<NormalizedOrder[]>([]);
   const [included, setIncluded] = useState<Record<number, boolean>>({});
   const [error, setError] = useState<string | null>(null);
-  const [imported, setImported] = useState(0);
+  const [exportSummary, setExportSummary] = useState<ExportSummary | null>(null);
+  const [doneTitle, setDoneTitle] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, startSaving] = useTransition();
 
@@ -47,6 +51,11 @@ export default function ImportWizard() {
       const res = await fetch("/api/import/preview", { method: "POST", body });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
+      if (json.export) {
+        setExportSummary(json.export);
+        setStep("export");
+        return;
+      }
       setPreview(json);
       setMapping(json.suggestion.columns);
       setStep("mapping");
@@ -80,7 +89,23 @@ export default function ImportWizard() {
       });
       if (res.error) setError(res.error);
       else {
-        setImported(res.imported ?? 0);
+        setDoneTitle(`Imported ${res.imported ?? 0} orders`);
+        setStep("done");
+      }
+    });
+  }
+
+  function saveExport() {
+    if (!file) return;
+    setError(null);
+    startSaving(async () => {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/import/export", { method: "POST", body }).catch(() => null);
+      const json = await res?.json().catch(() => null);
+      if (!res?.ok) setError(json?.error ?? "Something went wrong. Please try again.");
+      else {
+        setDoneTitle(json.message);
         setStep("done");
       }
     });
@@ -88,7 +113,7 @@ export default function ImportWizard() {
 
   return (
     <div className="space-y-6">
-      <Steps step={step} />
+      {step !== "export" && <Steps step={step} />}
       {error && (
         <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
           {error}
@@ -97,19 +122,33 @@ export default function ImportWizard() {
 
       {step === "upload" && (
         <section className="card space-y-4">
-          <h2 className="text-lg font-semibold">Upload your order sheet</h2>
+          <h2 className="text-lg font-semibold">Upload a file</h2>
           <p className="text-sm text-muted">
-            Excel (.xlsx) or CSV. From Google Sheets, use File → Download → Microsoft Excel or CSV.
-            Messy is fine: month blocks, notes and totals are handled.
+            Excel (.xlsx) or CSV. First Light works out which kind of file it is.
           </p>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <strong>Your order sheet.</strong> From Google Sheets, use File → Download. Messy is fine: month blocks,
+              notes and totals are handled.
+            </li>
+            <li>
+              <strong>Shopify orders.</strong> In Shopify, open Orders → Export and choose a CSV file. You can add a newer
+              export any time, and nothing is counted twice.
+            </li>
+            <li>
+              <strong>Ad spend.</strong> In Meta Ads Manager, choose Breakdown → By time → Day, then export the table as a
+              CSV file.
+            </li>
+          </ul>
           <input
             type="file"
+            aria-label="File to import"
             accept=".xlsx,.csv"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="block w-full text-sm file:mr-4 file:rounded-md file:border-0 file:bg-brand file:px-4 file:py-2 file:text-white"
           />
           <button className="btn" disabled={!file || loading} onClick={() => file && loadPreview(file)}>
-            {loading ? "Reading your sheet…" : "Continue"}
+            {loading ? "Reading your file…" : "Continue"}
           </button>
         </section>
       )}
@@ -214,13 +253,45 @@ export default function ImportWizard() {
         />
       )}
 
+      {step === "export" && exportSummary && (
+        <section className="card space-y-4">
+          <h2 className="text-lg font-semibold">
+            {exportSummary.kind === "shopify" ? "This is a Shopify order export" : "This is a Meta Ads report"}
+          </h2>
+          <p>
+            {exportSummary.kind === "shopify"
+              ? `${exportSummary.count} orders, ${rupees(exportSummary.total)} in sales`
+              : `${exportSummary.count} ${exportSummary.count === 1 ? "campaign" : "campaigns"}, ${rupees(exportSummary.total)} spent`}
+            {exportSummary.from && exportSummary.to && `, ${shortDate(exportSummary.from)} to ${shortDate(exportSummary.to)}`}.
+          </p>
+          {exportSummary.notes.map((n) => (
+            <p key={n} className="text-sm text-muted">
+              {n}
+            </p>
+          ))}
+          <p className="text-sm text-muted">
+            {exportSummary.kind === "shopify"
+              ? "Orders you've already imported from Shopify are updated, not added again. If you also type your Shopify orders into your order sheet, leave them out of one of the two."
+              : "Ad spend already saved for these dates is replaced."}
+          </p>
+          <div className="flex gap-3">
+            <button className="btn-secondary" onClick={() => setStep("upload")}>
+              Back
+            </button>
+            <button className="btn" onClick={saveExport} disabled={saving}>
+              {saving ? "Saving…" : exportSummary.kind === "shopify" ? "Import these orders" : "Add this ad spend"}
+            </button>
+          </div>
+        </section>
+      )}
+
       {step === "done" && (
         <section className="card space-y-3">
-          <h2 className="text-lg font-semibold">Imported {imported} orders</h2>
+          <h2 className="text-lg font-semibold">{doneTitle}</h2>
           <p className="text-sm text-muted">They&apos;re now in one place with the rest of your sales.</p>
           <div className="flex gap-3">
-            <Link className="btn" href="/orders">
-              See orders
+            <Link className="btn" href="/dashboard">
+              See your overview
             </Link>
             <button
               className="btn-secondary"
@@ -230,7 +301,7 @@ export default function ImportWizard() {
                 setStep("upload");
               }}
             >
-              Import another sheet
+              Import another file
             </button>
           </div>
         </section>

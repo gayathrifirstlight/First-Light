@@ -19,19 +19,28 @@ export async function readSpreadsheet(
   throw new Error("Please upload an .xlsx (Excel) or .csv file. From Google Sheets, use File → Download → .xlsx or .csv.");
 }
 
+/** Every row of the first tab as plain text, for exports that always have the same columns. */
+export async function readAllRows(fileName: string, bytes: ArrayBuffer): Promise<string[][]> {
+  if (fileName.toLowerCase().endsWith(".csv")) {
+    return Papa.parse<string[]>(new TextDecoder().decode(bytes), { skipEmptyLines: true }).data;
+  }
+  const [first] = await readXlsx(bytes, Infinity);
+  return (first?.rows ?? []).filter((r) => r.some((c) => c !== null)).map((r) => r.map((c) => (c === null ? "" : String(c))));
+}
+
 function readCsv(text: string): Cell[][] {
   const parsed = Papa.parse<string[]>(text, { skipEmptyLines: false });
   return parsed.data.slice(0, MAX_ROWS).map((row) => row.map((v) => (v.trim() === "" ? null : v.trim())));
 }
 
-async function readXlsx(bytes: ArrayBuffer): Promise<SheetData[]> {
+async function readXlsx(bytes: ArrayBuffer, maxRows = MAX_ROWS): Promise<SheetData[]> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(bytes);
   const sheets: SheetData[] = [];
   workbook.eachSheet((ws) => {
     const rows: Cell[][] = [];
     const width = ws.columnCount;
-    for (let r = 1; r <= Math.min(ws.rowCount, MAX_ROWS); r++) {
+    for (let r = 1; r <= Math.min(ws.rowCount, maxRows); r++) {
       const row = ws.getRow(r);
       const cells: Cell[] = [];
       for (let c = 1; c <= width; c++) cells.push(toCell(row.getCell(c).value));

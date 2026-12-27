@@ -15,15 +15,15 @@ export default async function Home() {
         Your Instagram, WhatsApp and Shopify sales, finally in one place.
       </h1>
       <p className="max-w-xl text-lg text-muted">
-        Bring in the orders you track in Excel, see what&apos;s actually selling, and get plain advice on what to do
-        next. You always make the final call.
+        Bring in your order sheet, your Shopify orders and your ad spend. See what&apos;s selling, ask questions, and
+        get plain advice on what to do next. You always make the final call.
       </p>
       <div className="flex gap-3">
         <Link href="/signup" className="btn">
           Get started
         </Link>
-        <Link href="/login" className="btn-secondary">
-          Log in
+        <Link href="/demo" className="btn-secondary">
+          Try a sample shop
         </Link>
       </div>
     </section>

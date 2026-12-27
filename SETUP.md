@@ -14,9 +14,10 @@ npm install
 
 1. Go to https://supabase.com, sign up, and click **New project**. Pick a region close to your sellers
    (e.g. Mumbai). Save the database password somewhere safe.
-2. When it's ready, open **SQL Editor → New query**, paste everything from
-   `supabase/migrations/20261127000000_orders_import.sql`, and click **Run**. This creates the
-   `imports` and `orders` tables and the rules that keep each seller's data private.
+2. When it's ready, open **SQL Editor → New query** and run the three files in `supabase/migrations/`, one at a
+   time, in date order: paste everything from the file and click **Run**. This creates the tables and the rules
+   that keep each seller's data private. **Already set up before the MVP?** Run only
+   `20261227000000_mvp.sql`; the app shows an error until you do.
 3. Open **Project Settings → API** (or the **Connect** button). Copy the **Project URL** and the
    **publishable** (or "anon") key.
 4. Optional, for testing: **Authentication → Sign In / Providers → Email** and switch off
@@ -27,7 +28,11 @@ npm install
 ## 3. Get a Claude API key (optional but recommended)
 
 Go to https://console.anthropic.com → **API Keys** → **Create key**. Without it, the import still
-works but column suggestions come from simple keyword rules instead of AI.
+works but column suggestions come from simple keyword rules instead of AI, the weekly list uses plain rules, and
+the chat only has five ready-made questions.
+
+Each chat answer and weekly list costs a little credit. Set a monthly limit in the console under **Billing**
+before you invite testers.
 
 ## 4. Add the keys
 
@@ -48,7 +53,8 @@ npm run dev
 ```
 
 Open http://localhost:3000, sign up, then go to **Import** and upload
-`test/fixtures/sample-orders-fake.xlsx` (fake data) to try it.
+`test/fixtures/sample-orders-fake.xlsx` (fake data) to try it. The same folder has a fake Shopify export and a fake
+Meta Ads report. To look around first without any setup, open http://localhost:3000/demo.
 
 ## Putting it online for testers (later)
 

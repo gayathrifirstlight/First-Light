@@ -21,7 +21,13 @@ export default function AuthForm({ mode, action, next, initialError }: Props) {
       {isSignup && (
         <label className="block text-sm">
           Business name
-          <input name="business_name" className="input" placeholder="e.g. Sage & Rust" />
+          <input name="business_name" className="input" placeholder="e.g. Sage & Rust" maxLength={100} />
+        </label>
+      )}
+      {isSignup && (
+        <label className="block text-sm">
+          What do you sell?
+          <input name="category" className="input" placeholder="e.g. handmade jewellery" maxLength={100} />
         </label>
       )}
       <label className="block text-sm">

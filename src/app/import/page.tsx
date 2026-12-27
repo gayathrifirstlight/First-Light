@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import ImportWizard from "./ImportWizard";
 
@@ -7,13 +8,20 @@ export default async function ImportPage() {
   await requireUser();
   return (
     <div className="space-y-2">
-      <h1 className="text-2xl font-semibold">Import orders from a spreadsheet</h1>
+      <h1 className="text-2xl font-semibold">Bring in your orders and ads</h1>
       <p className="text-muted">
-        Bring in the Instagram, WhatsApp and word-of-mouth orders you keep in Excel or Google Sheets.
+        Add your order sheet, your Shopify orders and your ad spend, and see them all together.
       </p>
       <div className="pt-4">
         <ImportWizard />
       </div>
+      <p className="pt-2 text-sm text-muted">
+        Keep your orders in a Google Sheet?{" "}
+        <Link href="/sheets" className="text-brand underline">
+          Connect it once
+        </Link>{" "}
+        and new orders show up by themselves.
+      </p>
     </div>
   );
 }

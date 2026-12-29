@@ -28,7 +28,10 @@ type Step = "upload" | "mapping" | "review" | "export" | "done";
 
 const TARGETS: MappingTarget[] = [...ORDER_FIELDS, "ignore"];
 
-export default function ImportWizard() {
+/** The sample shop's made-up sheet, used instead of an upload. */
+type Sample = { fileName: string; preview: Preview; save: (orders: NormalizedOrder[]) => Promise<{ error?: string; imported?: number }> };
+
+export default function ImportWizard({ sample }: { sample?: Sample }) {
   const [step, setStep] = useState<Step>("upload");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -40,6 +43,12 @@ export default function ImportWizard() {
   const [doneTitle, setDoneTitle] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, startSaving] = useTransition();
+
+  function show(p: Preview) {
+    setPreview(p);
+    setMapping(p.suggestion.columns);
+    setStep("mapping");
+  }
 
   async function loadPreview(f: File, sheet?: string) {
     setLoading(true);
@@ -56,9 +65,7 @@ export default function ImportWizard() {
         setStep("export");
         return;
       }
-      setPreview(json);
-      setMapping(json.suggestion.columns);
-      setStep("mapping");
+      show(json);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -76,11 +83,11 @@ export default function ImportWizard() {
   }
 
   function save() {
-    if (!preview || !file) return;
+    if (!preview) return;
     const chosen = orders.filter((o) => included[o.rowNumber]);
     startSaving(async () => {
-      const res = await saveImport({
-        fileName: file.name,
+      const res = sample ? await sample.save(chosen) : await saveImport({
+        fileName: file?.name ?? "",
         sheetName: preview.sheetName,
         mappingSource: preview.suggestion.source,
         mapping: mapping.map(({ columnIndex, header, target }) => ({ columnIndex, header, target })),
@@ -120,7 +127,44 @@ export default function ImportWizard() {
         </p>
       )}
 
-      {step === "upload" && (
+      {step === "upload" && sample && (
+        <section className="card space-y-4">
+          <h2 className="section-title">Marigold Studio&apos;s order sheet</h2>
+          <p className="text-sm text-muted">
+            {sample.fileName}, a made-up sheet with the usual mess: amounts typed several ways, a missing date, a cancelled order and a total at the
+            bottom. With your own shop, you upload your sheet, a Shopify export or a Meta Ads report here.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm whitespace-nowrap">
+              <thead className="text-left text-muted">
+                <tr>
+                  {sample.preview.table.headers.map((h) => (
+                    <th key={h} className="py-2 pr-4 font-normal">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {sample.preview.table.dataRows.map((r) => (
+                  <tr key={r.rowNumber} className="border-t border-line">
+                    {r.cells.map((c, i) => (
+                      <td key={i} className="py-2 pr-4">
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button className="btn" onClick={() => show(sample.preview)}>
+            Read this sheet
+          </button>
+        </section>
+      )}
+
+      {step === "upload" && !sample && (
         <section className="card space-y-4">
           <h2 className="section-title">Upload a file</h2>
           <p className="text-sm text-muted">
@@ -290,8 +334,8 @@ export default function ImportWizard() {
           <h2 className="section-title">{doneTitle}</h2>
           <p className="text-sm text-muted">They&apos;re now in one place with the rest of your sales.</p>
           <div className="flex gap-3">
-            <Link className="btn" href="/dashboard">
-              See your overview
+            <Link className="btn" href={sample ? "/demo/orders" : "/dashboard"}>
+              {sample ? "See them in Orders" : "See your overview"}
             </Link>
             <button
               className="btn-secondary"
@@ -301,7 +345,7 @@ export default function ImportWizard() {
                 setStep("upload");
               }}
             >
-              Import another file
+              {sample ? "Do it again" : "Import another file"}
             </button>
           </div>
         </section>

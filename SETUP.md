@@ -55,7 +55,9 @@ npm run dev
 
 Open http://localhost:3000, sign up, then go to **Import** and upload
 `test/fixtures/sample-orders-fake.xlsx` (fake data) to try it. The same folder has a fake Shopify export and a fake
-Meta Ads report. To look around first without any setup, open http://localhost:3000/demo.
+Meta Ads report. To look around first without any setup, open
+http://localhost:3000/demo. Until the Supabase settings are in place, sign-up and the private pages open that sample
+shop too; http://localhost:3000/setup says whether Supabase is connected.
 
 ## Putting it online
 

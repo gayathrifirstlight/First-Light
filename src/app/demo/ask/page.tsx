@@ -1,14 +1,10 @@
-import { connection } from "next/server";
 import { AskGreeting } from "@/components/AskPanel";
 import Chat from "@/components/shop/Chat";
-import { sampleShop } from "@/lib/demo/sampleShop";
+import { visitSample } from "@/lib/demo/visit";
 import { READY_QUESTIONS, readyReplies } from "@/lib/shop/answers";
-import { todayInIndia } from "@/lib/shop/dates";
 
 export default async function DemoAskPage() {
-  await connection(); // dates are worked out from today
-  const today = todayInIndia();
-  const shop = sampleShop(today);
+  const { today, shop } = await visitSample();
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <h1 className="page-title">Ask First Light</h1>

@@ -25,7 +25,7 @@ open `/demo`, a sample shop with made-up data.
 | Growth (`/growth`) | A monthly order goal, repeat customers and a festival planner. |
 | Set up (`/start`) | A checklist that ticks itself off, and an order sheet template. |
 | Ask (`/ask`) | A Claude chat that looks up the seller's own orders and ads, and searches the web for market questions. 40 questions a day per seller. Without an API key it has five ready-made questions. |
-| Sample shop (`/demo`) | Everything above with made-up data. No login, no keys and no AI cost. |
+| Sample shop (`/demo`) | Everything above with made-up data, including a messy order sheet to import. No login, no keys and no AI cost. Visitors can change things; their changes stay in a cookie in their own browser until the end of the day (`src/lib/demo/edits.ts`). Until Supabase is connected, every button and private page opens this instead of sign-up. |
 | Settings (`/settings`) and `/privacy` | Business name and category, "delete all my data", and how data is used. |
 
 Not in the MVP yet: live connections to Shopify, Instagram and Meta Ads (they need each platform's approval or a

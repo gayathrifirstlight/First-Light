@@ -156,8 +156,8 @@ export function findActions(shop: Shop, today: string): Action[] {
     actions.push({
       id: "asked-not-bought",
       // Enquiries, not people: the same person can ask twice.
-      title: `Follow up on ${asked.length} ${asked.length === 1 ? "enquiry that hasn't" : "enquiries that haven't"} become ${asked.length === 1 ? "an order" : "orders"}`,
-      why: `They came in over the last two weeks${names(asked.map((e) => e.customer_name))}.`,
+      title: `Follow up on ${asked.length} ${asked.length === 1 ? "enquiry" : "enquiries"}`,
+      why: `From the last two weeks, with no order yet${names(asked.map((e) => e.customer_name))}.`,
       how: "Send each person a short message. If they left over the price, a small bundle can work better than a discount.",
       ...(value > 0 && { stake: { amount: value, label: "if they all bought what they asked about" } }),
       message: messages.followUp(latest),

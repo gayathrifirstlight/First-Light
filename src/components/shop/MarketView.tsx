@@ -72,7 +72,7 @@ export default function MarketView({ shop, today, base }: { shop: Shop; today: s
       <section className="card">
         <h2 className="section-title">Competitor tracker</h2>
         <p className="mb-3 text-sm text-muted">
-          Prices {base ? "are made up in this sample shop. In your own, you note them" : "you've noted"} on the{" "}
+          Prices {base ? "are made up in this sample shop. Add your own" : "you've noted"} on the{" "}
           <Link href={`${base}/prices`} className="text-brand underline">
             Prices page
           </Link>

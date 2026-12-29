@@ -5,30 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isDemoAccount } from "@/lib/demo/account";
 import { todayInIndia } from "@/lib/shop/dates";
+import { CompetitorInput, ProductInput } from "@/lib/shop/forms";
 import { requireUser } from "@/lib/supabase/server";
-
-const MAX = 10_000_000;
-const blankAs = <T>(empty: T) => z.string().trim().transform((s, ctx) => {
-  if (s === "") return empty;
-  const n = Number(s);
-  if (!(n >= 0 && n <= MAX)) ctx.addIssue("Not a sensible number");
-  return n;
-});
-const ProductInput = z.object({
-  name: z.string().trim().min(1).max(100),
-  price: blankAs(null),
-  making_cost: blankAs(null),
-  packaging_cost: blankAs(0),
-  shipping_cost: blankAs(0),
-  other_cost: blankAs(0),
-  stock: blankAs(null).pipe(z.int().nullable()),
-});
-const CompetitorInput = z.object({
-  competitor: z.string().trim().min(1).max(100),
-  price: z.coerce.number().positive().max(MAX),
-  checked_on: z.iso.date(),
-  claim: z.string().trim().max(100).transform((s) => s || null),
-});
 
 export async function saveProduct(id: string | null, formData: FormData) {
   const { supabase, user } = await editor();

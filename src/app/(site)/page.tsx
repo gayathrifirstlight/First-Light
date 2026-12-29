@@ -18,7 +18,8 @@ import desktop from "../../../public/preview/today.webp";
 import phone from "../../../public/preview/today-phone.webp";
 
 export default async function Home() {
-  if (supabaseConfig()) {
+  const canSignUp = !!supabaseConfig(); // there are no accounts until the database is connected
+  if (canSignUp) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();
     if (data.user) redirect("/dashboard");
@@ -35,13 +36,27 @@ export default async function Home() {
           to do first.
         </p>
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href="/signup" className="btn min-h-13 px-7 text-base">
-            <Icon name="upload" />
-            Start with my order sheet
-          </Link>
-          <Link href="/demo" className="btn-secondary min-h-13 px-7 text-base">
-            Look around a sample shop
-          </Link>
+          {canSignUp ? (
+            <>
+              <Link href="/signup" className="btn min-h-13 px-7 text-base">
+                <Icon name="upload" />
+                Start with my order sheet
+              </Link>
+              <Link href="/demo" className="btn-secondary min-h-13 px-7 text-base">
+                Look around a sample shop
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/demo" className="btn min-h-13 px-7 text-base">
+                Try the sample shop
+                <Icon name="arrow" />
+              </Link>
+              <Link href="/demo/import" className="btn-secondary min-h-13 px-7 text-base">
+                See it read an order sheet
+              </Link>
+            </>
+          )}
         </div>
         <Link
           href="/demo"

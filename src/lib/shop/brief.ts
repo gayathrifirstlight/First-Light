@@ -145,9 +145,10 @@ export function findActions(shop: Shop, today: string): Action[] {
     const latest = asked.find((e) => e.product) ?? asked[0];
     actions.push({
       id: "asked-not-bought",
-      title: `Get back to ${asked.length} ${asked.length === 1 ? "person" : "people"} who asked but didn't buy`,
-      why: `They asked in the last two weeks${names(asked.map((e) => e.customer_name))}.`,
-      how: "Send each one a short personal message. If they left over the price, a small bundle can work better than a discount.",
+      // Enquiries, not people: the same person can ask twice.
+      title: `Follow up on ${asked.length} ${asked.length === 1 ? "enquiry that hasn't" : "enquiries that haven't"} become ${asked.length === 1 ? "an order" : "orders"}`,
+      why: `They came in over the last two weeks${names(asked.map((e) => e.customer_name))}.`,
+      how: "Send each person a short message. If they left over the price, a small bundle can work better than a discount.",
       ...(value > 0 && { stake: { amount: value, label: "if they all bought what they asked about" } }),
       message: messages.followUp(latest),
     });

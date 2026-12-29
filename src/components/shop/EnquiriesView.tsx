@@ -3,10 +3,12 @@ import { rupees } from "@/lib/format";
 import { shortDate } from "@/lib/shop/dates";
 import { demand, enquiryStats, inPeriod, lostReasons, lastThirtyDays } from "@/lib/shop/enquiries";
 import type { Enquiry, Shop } from "@/lib/shop/types";
-import Stat from "./Stat";
+import { bandTitle, PictureBand } from "./Picture";
+import Stat, { Badge, type Tone } from "./Stat";
 
 const MAX = 100;
-const STATUS = { open: "Still open", ordered: "Ordered", lost: "Didn't buy" } as const;
+const STATUS: Record<Enquiry["status"], [string, Tone]> = { open: ["Still open", "plain"], ordered: ["Ordered", "good"], lost: ["Didn't buy", "bad"] };
+const MOST_DOTS = 150;
 
 /** Enquiry numbers and the log. `edit` adds controls to each row; the sample shop leaves it out. */
 export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today: string; edit?: (e: Enquiry) => ReactNode }) {
@@ -19,15 +21,27 @@ export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today
 
   return (
     <div className="space-y-6">
+      {stats.total > 0 && (
+        <PictureBand art="lilac">
+          <h2 className={bandTitle}>
+            {stats.ordered} of your {stats.total} {stats.total === 1 ? "enquiry" : "enquiries"} became {stats.ordered === 1 ? "an order" : "orders"}
+          </h2>
+          {stats.total <= MOST_DOTS && (
+            <div aria-hidden className="flex flex-wrap gap-1.5 rounded-3xl bg-white/80 p-4">
+              {Array.from({ length: stats.total }, (_, i) => (
+                <span key={i} className={`size-3 rounded-full ${i < stats.ordered ? "bg-[#d9522a]" : "bg-[#d3c5e3]"}`} />
+              ))}
+            </div>
+          )}
+          <p>
+            Last 30 days.
+            {stats.conversion !== null && ` That's ${stats.conversion}%${last.conversion === null ? "" : `, against ${last.conversion}% in the 30 days before`}.`}
+          </p>
+        </PictureBand>
+      )}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Last 30 days</h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid gap-3.5 sm:grid-cols-3">
           <Stat label="Enquiries" value={String(stats.total)} note={`${last.total} in the 30 days before`} />
-          <Stat
-            label="Became orders"
-            value={stats.conversion === null ? "—" : `${stats.conversion}%`}
-            note={`${stats.ordered} ordered${last.conversion === null ? "" : `, ${last.conversion}% before`}`}
-          />
           <Stat
             label="Ad cost per enquiry"
             value={rupees(stats.costPerEnquiry)}
@@ -43,9 +57,9 @@ export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today
       </section>
 
       {list.length > 0 && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-3.5 md:grid-cols-2">
           <section className="card">
-            <h2 className="mb-3 text-lg font-semibold">What people asked for</h2>
+            <h2 className="section-title mb-3">What people asked for</h2>
             {asked.length === 0 ? (
               <p className="text-sm text-muted">No products noted yet.</p>
             ) : (
@@ -72,20 +86,24 @@ export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today
             )}
           </section>
           <section className="card">
-            <h2 className="mb-3 text-lg font-semibold">Why people didn&apos;t buy</h2>
+            <h2 className="section-title mb-3">Why people didn&apos;t buy</h2>
             {reasons.length === 0 ? (
               <p className="text-sm text-muted">Nobody has been marked as lost in this time.</p>
             ) : (
-              <table className="w-full text-sm">
-                <tbody className="tabular-nums">
-                  {reasons.map((r) => (
-                    <tr key={r.reason} className="border-t border-line first:border-0">
-                      <td className="py-2 pr-3">{r.reason}</td>
-                      <td className="py-2 text-right font-medium">{r.count}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ul className="space-y-3 text-sm">
+                {reasons.map((r, i) => (
+                  <li key={r.reason}>
+                    <div className="flex justify-between gap-3">
+                      <span>{r.reason}</span>
+                      <span className="font-medium tabular-nums">{r.count}</span>
+                    </div>
+                    <div
+                      className={`mt-1 h-2.5 rounded-full ${i === 0 ? "bg-linear-to-r from-[#ff9d6a] to-[#e2603f]" : "bg-[#cdb8e8]"}`}
+                      style={{ width: `${(r.count / reasons[0].count) * 100}%` }}
+                    />
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
         </div>
@@ -93,22 +111,21 @@ export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today
 
       {shop.enquiries.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Latest enquiries</h2>
-          <ul className="card divide-y divide-line p-0">
+          <h2 className="section-title">Latest enquiries</h2>
+          <ul className="card divide-y divide-line p-0 sm:p-0">
             {shop.enquiries.slice(0, MAX).map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
                 <div>
                   <p className="font-medium">
                     {e.customer_name ?? "No name"}
                     {e.product && <span className="font-normal"> asked about {e.product}</span>}
                   </p>
-                  <p className="text-muted">{[shortDate(e.enquiry_date), e.channel].filter(Boolean).join(" · ")}</p>
+                  <p className="text-muted">{[shortDate(e.enquiry_date), e.channel].filter(Boolean).join(", ")}</p>
                 </div>
                 {edit ? edit(e) : (
-                  <p className="text-muted">
-                    {STATUS[e.status]}
-                    {e.status === "lost" && e.lost_reason ? `: ${e.lost_reason.toLowerCase()}` : ""}
-                  </p>
+                  <Badge tone={STATUS[e.status][1]}>
+                    {e.status === "lost" && e.lost_reason ? e.lost_reason : STATUS[e.status][0]}
+                  </Badge>
                 )}
               </li>
             ))}

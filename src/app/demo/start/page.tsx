@@ -11,7 +11,7 @@ export default async function DemoStartPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Setting up your own shop</h1>
+        <h1 className="page-title">Setting up your own shop</h1>
         <p className="text-muted">This is the checklist a new founder gets. It ticks itself off as they go.</p>
       </div>
       <SetupList steps={setupSteps(empty, true)} links={false} />

@@ -48,15 +48,15 @@ export default function MonthlyEditor({
     });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-start">
+    <div className="grid gap-3.5 md:grid-cols-[3fr_2fr] md:items-start">
       <section className="card space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{approved ? "Approved" : "Draft for you to check"}</h2>
+          <h2 className="section-title">{approved ? "Approved" : "Draft for you to check"}</h2>
         </div>
         <textarea
           aria-label="Monthly brief"
           rows={18}
-          className="input leading-relaxed"
+          className="input min-h-96 bg-white leading-relaxed field-sizing-content"
           value={text}
           readOnly={approved}
           onChange={(e) => {
@@ -68,7 +68,7 @@ export default function MonthlyEditor({
         {wrong.length === 0 ? (
           <p role="status" className="text-sm text-green-700">✓ Every figure matches the facts.</p>
         ) : (
-          <p role="status" className="rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900">
+          <p role="status" className="rounded-2xl bg-[#ffe3cf] px-4 py-2 text-sm text-[#8a3a0c]">
             ! Not in the facts: {wrong.join(", ")}. Check {wrong.length === 1 ? "it" : "them"} before you approve.
           </p>
         )}
@@ -99,7 +99,7 @@ export default function MonthlyEditor({
       </section>
 
       <section className="card">
-        <h2 className="text-lg font-semibold">The facts</h2>
+        <h2 className="section-title">The facts</h2>
         <p className="mb-3 text-sm text-muted">Worked out by First Light from your data. The AI only puts them into words.</p>
         <dl className="space-y-2 text-sm">
           {facts.map((f) => (

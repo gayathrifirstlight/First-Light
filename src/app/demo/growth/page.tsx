@@ -9,7 +9,7 @@ export default async function DemoGrowthPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Growth</h1>
+        <h1 className="page-title">Growth</h1>
         <p className="text-muted">Your goal, your best customers, and a plan for the next festivals.</p>
       </div>
       <GrowthView shop={sampleShop(today)} today={today} />

@@ -72,6 +72,16 @@ export function briefFromRules(shop: Shop, today: string): Brief {
   return { headline, changes, actions: findActions(shop, today).slice(0, 3) };
 }
 
+/** The week's suggestions the seller hasn't dealt with yet, from the saved list if Claude wrote one. */
+export function actionsLeft(
+  shop: Shop,
+  today: string,
+  week: { source: string; content: Brief; action_status: Record<string, ActionStatus> } | null,
+): Action[] {
+  const { actions } = week?.source === "ai" ? week.content : briefFromRules(shop, today);
+  return actions.filter((a) => !week?.action_status?.[a.id]);
+}
+
 /** Everything worth doing, most useful first. */
 export function findActions(shop: Shop, today: string): Action[] {
   const actions: Action[] = [];

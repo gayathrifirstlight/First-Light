@@ -17,6 +17,11 @@ export default function PrivacyPage() {
         sheet, the details needed for that are sent to Claude. That can include customer names and orders, and a few
         example rows from a sheet you import.
       </p>
+      <h2 className="text-lg font-semibold">The daily email</h2>
+      <p>
+        If it&apos;s switched on, your daily update is sent to your own email address through a service called Resend. It
+        has your sales numbers and can include customer names. You can stop it under Settings or from any of the emails.
+      </p>
       <h2 className="text-lg font-semibold">What we never do</h2>
       <p>
         First Light doesn&apos;t change your Shopify, Instagram, ads or sheets, and it doesn&apos;t message your customers.

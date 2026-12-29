@@ -37,7 +37,8 @@ export function sampleShop(today: string): Shop {
   for (let ago = DAYS; ago >= 1; ago--) {
     const date = addDays(today, -ago);
     const weekend = [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay());
-    const count = Math.floor(random() * 2.4 + (weekend ? 1.2 : 0.3) + (DAYS - ago) / 90);
+    const usual = Math.floor(random() * 2.4 + (weekend ? 1.2 : 0.3) + (DAYS - ago) / 90);
+    const count = ago === 1 ? Math.max(usual, 2) : usual; // so the daily update has something to show
     for (let i = 0; i < count; i++) {
       // Layered necklaces take off in the last month.
       const product = pick(PRODUCTS, (p) => (p.name === "Layered necklace" && ago <= 30 ? p.weight * 2 : p.weight));

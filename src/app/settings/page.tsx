@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { DAILY_TIME, sendingIsOn } from "@/lib/notify/channel";
+import { wantsDaily } from "@/lib/notify/daily";
+import { PAUSE_AFTER_DAYS } from "@/lib/shop/daily";
 import { shopProfile } from "@/lib/shop/load";
 import { requireUser } from "@/lib/supabase/server";
-import { deleteMyData, saveProfile } from "./actions";
+import { deleteMyData, saveDaily, saveProfile } from "./actions";
 
 export const metadata = { title: "Settings · First Light" };
 
@@ -26,6 +29,20 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <label className="block text-sm">
           What do you sell?
           <input name="category" className="input" maxLength={100} placeholder="e.g. handmade jewellery" defaultValue={category ?? ""} />
+        </label>
+        <button className="btn">Save</button>
+      </form>
+
+      <form action={saveDaily} className="card space-y-3">
+        <h2 className="text-lg font-semibold">Daily update</h2>
+        <p className="text-sm text-muted">
+          How yesterday went and one thing to do, by email every day {DAILY_TIME}. It pauses when there are no new orders
+          for {PAUSE_AFTER_DAYS} days.
+          {!sendingIsOn() && " Emails aren't switched on for First Light yet, so for now you'll find it on the Today page."}
+        </p>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="daily_update" defaultChecked={wantsDaily(user)} />
+          Email it to {user.email}
         </label>
         <button className="btn">Save</button>
       </form>

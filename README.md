@@ -16,6 +16,7 @@ open `/demo`, a sample shop with made-up data.
 | Shopify orders and ad spend (`/import`) | Upload Shopify's order export or a Meta Ads report. They're recognised by their columns, so there's nothing to match up. Uploading a newer file updates what's there and never counts twice. |
 | Overview (`/dashboard`) and Orders (`/orders`) | Sales, orders, unpaid orders and ad return in one place, over time, by channel, product and campaign. |
 | This week (`/actions`) | What changed last week and up to three things to do, which the seller marks done or dismisses. Claude writes it from numbers First Light has worked out; without an API key, plain rules do. |
+| Today (`/today`) and the daily email | How yesterday went and one thing to do, worked out by plain rules. It's emailed every morning to sellers who have orders, until they switch it off. The time is one line in `vercel.json`; the channel is one file, `src/lib/notify/channel.ts`. |
 | Ask (`/ask`) | A Claude chat that looks up the seller's own orders and ads, and searches the web for market questions. 40 questions a day per seller. Without an API key it has five ready-made questions. |
 | Sample shop (`/demo`) | Everything above with made-up data. No login, no keys and no AI cost. |
 | Settings (`/settings`) and `/privacy` | Business name and category, "delete all my data", and how data is used. |
@@ -66,6 +67,7 @@ n8n/                     the n8n workflow to import (Google Sheet → First Ligh
 templates/               a starter order sheet for sellers
 src/lib/import/          the import logic (reading, finding the table, mapping, flagging, Shopify and Meta exports)
 src/lib/shop/            the sums, the weekly list rules and the ready-made answers
+src/lib/notify/          the daily email and who gets it
 src/lib/ai/              the chat and the AI-written weekly list
 src/lib/demo/            the sample shop
 src/components/shop/     the screens shared by real accounts and the sample shop

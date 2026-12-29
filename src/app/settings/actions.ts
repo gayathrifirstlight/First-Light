@@ -15,6 +15,14 @@ export async function saveProfile(formData: FormData) {
   redirect(error ? "/settings?error=1" : "/settings?saved=1");
 }
 
+/** Switches the daily update email on or off. */
+export async function saveDaily(formData: FormData) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.auth.updateUser({ data: { daily_update: formData.get("daily_update") === "on" } });
+  if (error) console.error("Saving the daily update setting failed:", error);
+  redirect(error ? "/settings?error=1" : "/settings?saved=1");
+}
+
 /** Removes everything the seller has put into First Light. The login itself stays. */
 export async function deleteMyData() {
   const { supabase, user } = await requireUser();

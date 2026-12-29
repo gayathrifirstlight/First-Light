@@ -15,6 +15,7 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
       </div>
       <nav aria-label="Sample shop" className="flex flex-wrap gap-x-6 gap-y-2 border-b border-line pb-3 text-sm">
         <Link href="/demo">Overview</Link>
+        <Link href="/demo/today">Today</Link>
         <Link href="/demo/actions">This week</Link>
         <Link href="/demo/ask">Ask</Link>
         <Link href="/demo/orders">Orders</Link>

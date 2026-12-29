@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { isDemoAccount } from "@/lib/demo/account";
 import { FIELD_LABELS, ORDER_FIELDS, type MappingTarget } from "@/lib/import/types";
 import { requireUser } from "@/lib/supabase/server";
 import { deleteConnection, saveMapping } from "./actions";
@@ -27,7 +28,18 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 export default async function SheetsPage() {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
+  if (isDemoAccount(user)) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold">Google Sheet</h1>
+        <p className="text-muted">
+          The demo login is shared and always shows the sample shop, so you can&apos;t add your own data here. Log out and
+          sign up to use your own.
+        </p>
+      </div>
+    );
+  }
   const { data, error } = await supabase
     .from("sheet_connections")
     .select("id, name, token_hint, sheet_name, column_mapping, mapping_source, last_synced_at, last_status, last_message")

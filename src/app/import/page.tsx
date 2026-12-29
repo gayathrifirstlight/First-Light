@@ -1,11 +1,23 @@
 import Link from "next/link";
+import { isDemoAccount } from "@/lib/demo/account";
 import { requireUser } from "@/lib/supabase/server";
 import ImportWizard from "./ImportWizard";
 
 export const metadata = { title: "Import orders · First Light" };
 
 export default async function ImportPage() {
-  await requireUser();
+  const { user } = await requireUser();
+  if (isDemoAccount(user)) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold">Bring in your orders and ads</h1>
+        <p className="text-muted">
+          The demo login is shared and always shows the sample shop, so you can&apos;t add your own data here. Log out and
+          sign up to use your own.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-2">
       <h1 className="text-2xl font-semibold">Bring in your orders and ads</h1>

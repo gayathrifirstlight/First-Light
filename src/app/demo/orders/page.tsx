@@ -7,7 +7,7 @@ export default async function DemoOrdersPage() {
   await connection(); // dates are worked out from today
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Orders</h1>
+      <h1 className="page-title">Orders</h1>
       <OrdersView orders={sampleShop(todayInIndia()).orders} />
     </div>
   );

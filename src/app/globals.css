@@ -1,27 +1,16 @@
 @import "tailwindcss";
 
+/* The Warm look: a soft sunrise behind one glass panel. It has one light theme on purpose. */
 :root {
-  --background: #faf8f5;
+  color-scheme: light;
+  --background: #efe7e6;
   --surface: #ffffff;
-  --subtle: #f1ede7;
-  --foreground: #1f1b16;
-  --muted: #6b635a;
-  --line: #e6e0d8;
-  --brand: #c2410c;
-  --brand-hover: #9a3412;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #15120f;
-    --surface: #1e1a16;
-    --subtle: #2a251f;
-    --foreground: #f3eee8;
-    --muted: #b3a99d;
-    --line: #3a332b;
-    --brand: #ea7a3b;
-    --brand-hover: #f08c52;
-  }
+  --subtle: #ffffff8c;
+  --foreground: #2f2a35;
+  --muted: #5f5666;
+  --line: #dccfd8;
+  --brand: #b5430f;
+  --glow: #ee6f3c;
 }
 
 @theme inline {
@@ -32,8 +21,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-glow: var(--glow);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -41,17 +30,102 @@ body {
   color: var(--foreground);
 }
 
+/* A fixed layer, because phones stutter with background-attachment: fixed. */
+.sunrise::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at 42% 106%, #f3a0ab, transparent),
+    radial-gradient(60% 75% at 104% 88%, #c6abf6, transparent),
+    radial-gradient(62% 80% at -6% 78%, #f5bd95, transparent),
+    linear-gradient(105deg, #ecd9c9, #ece9ea 48%, #e4e0ea);
+}
+
+.sunrise-tall {
+  background:
+    radial-gradient(56rem 35rem at 6% 45rem, #f7b98d, transparent),
+    radial-gradient(56rem 39rem at 98% 47rem, #c0a2f6, transparent),
+    radial-gradient(56rem 30rem at 50% 60rem, #f4a3b0, transparent),
+    radial-gradient(62rem 44rem at 100% 125rem, #f9d3bd, transparent),
+    radial-gradient(62rem 44rem at 0 118rem, #ddcdf8, transparent),
+    linear-gradient(#ece5e2, #f3ecee);
+}
+
 @layer components {
+  .page-title {
+    @apply text-4xl leading-tight font-medium tracking-tight sm:text-[2.75rem];
+  }
+  .section-title {
+    @apply text-xl font-medium tracking-tight;
+  }
   .card {
-    @apply rounded-xl border border-line bg-surface p-5 shadow-sm;
+    @apply rounded-[1.75rem] border-[1.5px] border-white/80 bg-white/55 p-5 sm:p-6;
   }
   .btn {
-    @apply inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-foreground px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium hover:bg-subtle;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-[1.5px] border-white bg-white/85 px-5 py-2 text-sm font-medium transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .pill {
+    @apply inline-flex min-h-10 items-center rounded-full border-[1.5px] border-[#cbbdc8] px-4 py-1.5 text-left text-sm font-medium transition-colors hover:border-white hover:bg-white;
+  }
+  .pill-on {
+    @apply border-white bg-white shadow-lg shadow-[#7c4d6a]/15;
   }
   .input {
-    @apply mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-foreground;
+    @apply mt-1 block w-full rounded-2xl border-[1.5px] border-line bg-white/90 px-3.5 py-2 text-base text-foreground sm:text-sm;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap;
+  }
+
+  /* The mark: a sun on its horizon. */
+  .orb {
+    @apply inline-block shrink-0 rounded-full;
+    background:
+      radial-gradient(circle at 36% 24%, #fff8, transparent 34%),
+      linear-gradient(172deg, #ffe2b4 8%, #ff9d6a 46%, #ee6c5e 54%, #c98be0 78%, #e6cdfb);
+    box-shadow:
+      0 0.6em 1.4em -0.3em #e4749066,
+      inset 0 0 0 1.5px #ffffff70;
+  }
+
+  /* A painted picture in a white frame. Give it a background image, and text goes in .picture-text. */
+  .picture {
+    @apply relative overflow-hidden rounded-[1.75rem] border-[6px] border-white/80 bg-cover bg-center shadow-xl shadow-[#8d466a]/15;
+    background-clip: padding-box;
+  }
+  .picture-fade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 22%, #fff6f2e6 66%, #fff8f5);
+  }
+  .picture-side::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #fff8f5f7 40%, #fff6f2c4 68%, #fff6f266);
+  }
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Three columns when the assistant fits beside the page, two when it doesn't or isn't there. */
+.shell {
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+}
+@media (width >= 80rem) {
+  .shell:has(> .ask-panel) {
+    grid-template-columns: 11.5rem minmax(0, 1fr) 21rem;
+  }
+  .shell > .ask-panel {
+    display: flex;
   }
 }

@@ -9,7 +9,7 @@ export default async function DemoActionsPage() {
   const today = todayInIndia();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">This week</h1>
+      <h1 className="page-title">This week</h1>
       <BriefView brief={briefFromRules(sampleShop(today), today)} />
     </div>
   );

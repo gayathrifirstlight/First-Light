@@ -1,7 +1,8 @@
 import { connection } from "next/server";
+import { AskGreeting } from "@/components/AskPanel";
 import Chat from "@/components/shop/Chat";
 import { sampleShop } from "@/lib/demo/sampleShop";
-import { READY_QUESTIONS, readyAnswer } from "@/lib/shop/answers";
+import { READY_QUESTIONS, readyReplies } from "@/lib/shop/answers";
 import { todayInIndia } from "@/lib/shop/dates";
 
 export default async function DemoAskPage() {
@@ -9,16 +10,14 @@ export default async function DemoAskPage() {
   const today = todayInIndia();
   const shop = sampleShop(today);
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Ask First Light</h1>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <h1 className="page-title">Ask First Light</h1>
       <p className="text-muted">
-        Pick a question to see the kind of answer you get. With your own account you can type anything, including
-        questions about your market.
+        Pick a question to see the kind of answer you get. With your own account you can type anything, including questions about your market.
       </p>
-      <Chat
-        suggestions={READY_QUESTIONS}
-        readyAnswers={Object.fromEntries(READY_QUESTIONS.map((q) => [q, readyAnswer(q, shop, today)!]))}
-      />
+      <div className="card bg-white/65">
+        <Chat intro={<AskGreeting />} suggestions={READY_QUESTIONS} readyAnswers={readyReplies(shop, today)} />
+      </div>
     </div>
   );
 }

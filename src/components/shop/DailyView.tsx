@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { DailyUpdate } from "@/lib/shop/daily";
 import AlertsList from "./AlertsList";
+import { bandTitle, PictureBand } from "./Picture";
 import ReadyMessage from "./ReadyMessage";
 import Stake from "./Stake";
 
@@ -9,26 +10,29 @@ export default function DailyView({ update, base }: { update: DailyUpdate; base:
   const { headline, details, alerts, action } = update;
   return (
     <div className="space-y-6">
-      <section className="card space-y-3">
-        <h2 className="text-sm text-muted">Yesterday</h2>
-        <p className="text-lg font-medium">{headline}</p>
+      <PictureBand art="lilac">
+        <p className={bandTitle}>{headline}</p>
         {details.length > 0 && (
-          <ul className="list-disc space-y-1 pl-5 text-muted">
+          <ul className="max-w-xl list-disc space-y-1 pl-5">
             {details.map((d) => (
               <li key={d}>{d}</li>
             ))}
           </ul>
         )}
-      </section>
+      </PictureBand>
       <AlertsList alerts={alerts} />
       {action && (
-        <section className="card space-y-2">
-          <h2 className="text-sm text-muted">One thing for today</h2>
-          <p className="font-semibold">{action.title}</p>
-          <Stake stake={action.stake} />
-          <p className="text-sm">{action.why}</p>
-          <p className="text-sm text-muted">{action.how}</p>
-          {action.message && <ReadyMessage message={action.message} />}
+        <section className="card overflow-hidden p-0 sm:grid sm:grid-cols-[13rem_1fr] sm:p-0">
+          <div className="flex min-h-32 items-center justify-center bg-[url(/art/rose.webp)] bg-cover bg-center p-4">
+            <Stake stake={action.stake} />
+          </div>
+          <div className="space-y-2 p-5">
+            <h2 className="text-sm text-muted">One thing for today</h2>
+            <p className="text-lg leading-snug font-medium">{action.title}</p>
+            <p className="text-sm">{action.why}</p>
+            <p className="text-sm text-muted">{action.how}</p>
+            {action.message && <ReadyMessage message={action.message} />}
+          </div>
         </section>
       )}
       <div className="flex flex-wrap gap-3">

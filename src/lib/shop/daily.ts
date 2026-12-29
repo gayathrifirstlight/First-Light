@@ -2,6 +2,7 @@
 // plain rules from the seller's own rows, so it's free to send to everyone.
 
 import { rupees } from "../format";
+import { findAlerts, type Alert } from "./alerts";
 import { findActions, type Action, type ActionStatus, type Brief } from "./brief";
 import { addDays, daysBetween, mondayOf, shortDate } from "./dates";
 import { adTotals, isUnpaid, orderDates, summarise } from "./insights";
@@ -12,6 +13,7 @@ export type DailyUpdate = {
   title: string;
   headline: string;
   details: string[];
+  alerts: Alert[];
   action: Action | null;
 };
 
@@ -70,7 +72,7 @@ export function dailyUpdate(shop: Shop, today: string, week: SavedWeek | null): 
     details.push(`${name} so far: ${rupees(month.sales)} from ${plural(month.orders, "order")}.`);
   }
 
-  return { title, headline, details, action };
+  return { title, headline, details, alerts: findAlerts(shop, today), action };
 }
 
 /** Whether there's anything to say this morning. */

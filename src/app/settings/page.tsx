@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DAILY_TIME, sendingIsOn } from "@/lib/notify/channel";
 import { wantsDaily } from "@/lib/notify/daily";
+import { DEFAULT_AD_TARGET } from "@/lib/shop/alerts";
 import { PAUSE_AFTER_DAYS } from "@/lib/shop/daily";
 import { shopProfile } from "@/lib/shop/load";
 import { requireUser } from "@/lib/supabase/server";
@@ -10,7 +11,7 @@ export const metadata = { title: "Settings · First Light" };
 
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const { user } = await requireUser();
-  const { category } = shopProfile(user);
+  const { category, adTarget } = shopProfile(user);
   const { saved, deleted, error } = await searchParams;
 
   return (
@@ -29,6 +30,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <label className="block text-sm">
           What do you sell?
           <input name="category" className="input" maxLength={100} placeholder="e.g. handmade jewellery" defaultValue={category ?? ""} />
+        </label>
+        <label className="block text-sm">
+          What should ₹1 of ads bring back? (₹)
+          <input name="ad_target" type="number" min={0.1} max={100} step="any" className="input" placeholder={String(DEFAULT_AD_TARGET)} defaultValue={adTarget ?? ""} />
+          <span className="text-muted">Today tells you when your ads fall below this.</span>
         </label>
         <button className="btn">Save</button>
       </form>
@@ -67,7 +73,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <summary className="cursor-pointer text-sm text-red-700">Delete all my data</summary>
           <form action={deleteMyData} className="mt-3 space-y-3">
             <p className="text-sm">
-              This removes every order, ad report, weekly list, chat and Google Sheet connection from First Light. It
+              This removes every order, enquiry, product, price, ad report, weekly list, chat and Google Sheet connection from First Light. It
               can&apos;t be undone. Your own files, Shopify and ads aren&apos;t touched, and your login stays.
             </p>
             <button className="btn-secondary border-red-300 text-red-700">Yes, delete everything</button>

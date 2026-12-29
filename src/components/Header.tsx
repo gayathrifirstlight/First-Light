@@ -25,6 +25,8 @@ export default async function Header() {
             <Link href="/dashboard">Overview</Link>
             <Link href="/today">Today</Link>
             <Link href="/actions">This week</Link>
+            <Link href="/enquiries">Enquiries</Link>
+            <Link href="/prices">Prices</Link>
             <Link href="/ask">Ask</Link>
             <Link href="/orders">Orders</Link>
             <Link href="/import">Import</Link>

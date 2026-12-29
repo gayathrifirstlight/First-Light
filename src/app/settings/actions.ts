@@ -6,9 +6,10 @@ import { requireUser } from "@/lib/supabase/server";
 
 export async function saveProfile(formData: FormData) {
   const { supabase } = await requireUser();
+  const target = Number(formData.get("ad_target"));
   const field = (name: string) => String(formData.get(name) ?? "").trim().slice(0, 100);
   const { error } = await supabase.auth.updateUser({
-    data: { business_name: field("business_name"), category: field("category") },
+    data: { business_name: field("business_name"), category: field("category"), ad_target: target > 0 && target <= 100 ? target : null },
   });
   if (error) console.error("Saving settings failed:", error);
   revalidatePath("/", "layout");
@@ -27,7 +28,7 @@ export async function saveDaily(formData: FormData) {
 export async function deleteMyData() {
   const { supabase, user } = await requireUser();
   let failed = false;
-  for (const table of ["orders", "sheet_connections", "imports", "ad_spend", "weekly_briefs", "chat_messages"]) {
+  for (const table of ["orders", "sheet_connections", "imports", "ad_spend", "weekly_briefs", "chat_messages", "enquiries", "products"]) {
     const { error } = await supabase.from(table).delete().eq("user_id", user.id);
     if (error) {
       console.error(`Deleting from ${table} failed:`, error);

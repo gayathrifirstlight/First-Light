@@ -12,7 +12,7 @@ const order = (o: Partial<ShopOrder>): ShopOrder => ({
   items: null, quantity: 1, total_amount: 1000, payment_status: "paid", delivery_status: "Sent", status: "active",
   review_notes: [], ...o,
 });
-const shop = (orders: ShopOrder[], ads: Shop["ads"] = []): Shop => ({ name: "Test", category: null, orders, ads });
+const shop = (orders: ShopOrder[], ads: Shop["ads"] = []): Shop => ({ name: "Test", category: null, orders, ads, enquiries: [], products: [], adTarget: null });
 const ad = (date_start: string, date_end: string) => ({ campaign: "A", date_start, date_end, spend: 200, purchases: 1, purchase_value: 500 });
 
 describe("dailyUpdate", () => {

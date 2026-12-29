@@ -3,7 +3,9 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { addDays } from "../shop/dates";
+import { demand, enquiryStats, inPeriod, lostReasons } from "../shop/enquiries";
 import { campaigns, isUnpaid, orderDates, summarise, type Range } from "../shop/insights";
+import { checkPrice, productMargin, stockLeft } from "../shop/prices";
 import type { Shop } from "../shop/types";
 import { anthropic, FALLBACK, MODEL } from "./client";
 
@@ -43,7 +45,7 @@ const from = day.describe("First day, YYYY-MM-DD");
 const to = day.describe("Last day, YYYY-MM-DD, included");
 
 /** The lookups Claude can do in this seller's data. All read-only. */
-export function shopTools(shop: Shop) {
+export function shopTools(shop: Shop, today: string) {
   return [
     betaZodTool({
       name: "get_sales_summary",
@@ -104,6 +106,40 @@ export function shopTools(shop: Shop) {
       },
       eager_input_streaming: true,
     }),
+    betaZodTool({
+      name: "get_enquiries",
+      description:
+        "Enquiries the seller logged in a date range: how many people asked, ordered or didn't buy, why they were lost, what they asked for, and ad cost per enquiry. Logged by hand, so some may be missing.",
+      inputSchema: z.object({ from, to }),
+      run: ({ from, to }) => {
+        const list = inPeriod(shop.enquiries, { from, to });
+        return JSON.stringify({
+          everLogged: shop.enquiries.length,
+          ...enquiryStats(shop, { from, to }),
+          lostReasons: lostReasons(list).slice(0, 15),
+          askedFor: demand(list).slice(0, 20),
+        });
+      },
+      eager_input_streaming: true,
+    }),
+    betaZodTool({
+      name: "get_products_and_prices",
+      description:
+        "The seller's products: price, cost and margin per piece, stock left, and competitor prices they noted with the date checked. Gap is percent above or below the middle competitor price.",
+      inputSchema: z.object({}),
+      run: () =>
+        JSON.stringify(
+          shop.products.slice(0, 100).map((p) => ({
+            name: p.name,
+            price: p.price,
+            margin: productMargin(p),
+            stockLeft: stockLeft(shop, p),
+            priceCheck: checkPrice(p, today),
+            competitors: p.competitors.map(({ competitor, price, checked_on }) => ({ competitor, price, checked_on })),
+          })),
+        ),
+      eager_input_streaming: true,
+    }),
   ];
 }
 
@@ -111,6 +147,8 @@ const STATUS: Record<string, string> = {
   get_sales_summary: "Looking at your sales…",
   find_orders: "Looking through your orders…",
   get_ad_performance: "Checking your ads…",
+  get_enquiries: "Looking at your enquiries…",
+  get_products_and_prices: "Checking your prices…",
   web_search: "Searching the web…",
 };
 
@@ -142,7 +180,7 @@ export async function answer(
         { type: "text", text: about, cache_control: { type: "ephemeral" } },
       ],
       tools: [
-        ...shopTools(shop),
+        ...shopTools(shop, today),
         {
           type: "web_search_20260318",
           name: "web_search",

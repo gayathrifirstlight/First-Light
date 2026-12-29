@@ -7,7 +7,7 @@ export default function PrivacyPage() {
       <p>First Light is an early version, shared with a small group of sellers to try out.</p>
       <h2 className="text-lg font-semibold">What we keep</h2>
       <p>
-        The orders and ad reports you add, your business name and what you sell, your weekly lists, and the questions you
+        The orders, enquiries, prices and ad reports you add, your business name and what you sell, your weekly lists, and the questions you
         ask in the chat with their answers. Other sellers can&apos;t see any of it. The person who runs First Light can,
         and uses it to fix problems and make the app better.
       </p>

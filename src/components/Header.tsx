@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { signOut } from "@/app/auth/actions";
+import { isDemoAccount } from "@/lib/demo/account";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,9 +23,12 @@ export default async function Header() {
         {email ? (
           <>
             <Link href="/dashboard">Overview</Link>
+            <Link href="/today">Today</Link>
+            <Link href="/actions">This week</Link>
+            <Link href="/ask">Ask</Link>
             <Link href="/orders">Orders</Link>
             <Link href="/import">Import</Link>
-            <Link href="/sheets">Google Sheet</Link>
+            <Link href="/settings">Settings</Link>
             <form action={signOut} className="ml-auto flex items-center gap-3">
               <span className="hidden text-muted sm:inline">{email}</span>
               <button className="btn-secondary py-1">Log out</button>
@@ -41,6 +45,11 @@ export default async function Header() {
           </div>
         )}
       </nav>
+      {email && isDemoAccount({ email }) && (
+        <p className="bg-subtle px-4 py-2 text-center text-sm">
+          This is a shared demo login with a made-up shop. Please don&apos;t type anything private in the chat.
+        </p>
+      )}
     </header>
   );
 }

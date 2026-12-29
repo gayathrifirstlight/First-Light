@@ -3,8 +3,8 @@
 All of a small seller's sales in one place (Instagram and WhatsApp DMs, Shopify, word of mouth), with AI
 insights and advice. The AI suggests; the seller always makes the final call.
 
-This is the **week 1 foundation**: accounts (sign up / log in) and importing orders from the Excel or
-Google Sheet sellers already keep.
+This is the **MVP**, the first version for testers. To look around without setting anything up, run it and
+open `/demo`, a sample shop with made-up data.
 
 ## What's in here
 
@@ -13,7 +13,16 @@ Google Sheet sellers already keep.
 | Sign up / log in | Email + password accounts through Supabase. Private pages need a login. |
 | Spreadsheet import (`/import`) | Upload .xlsx or .csv → AI suggests what each column means → seller confirms → rows that are unclear are flagged for the seller instead of guessed → orders are saved. |
 | Google Sheet sync (`/sheets`) | Connect a seller's Google Sheet once. n8n reads it every 30 minutes and First Light keeps a fresh copy of those orders, using the same tidy-up and flagging as the upload. Setup: **[GOOGLE-SHEETS.md](GOOGLE-SHEETS.md)**. |
-| Orders (`/orders`) and Overview (`/dashboard`) | The imported orders, totals, sales by channel and how many orders are waiting for payment. |
+| Shopify orders and ad spend (`/import`) | Upload Shopify's order export or a Meta Ads report. They're recognised by their columns, so there's nothing to match up. Uploading a newer file updates what's there and never counts twice. |
+| Overview (`/dashboard`) and Orders (`/orders`) | Sales, orders, unpaid orders and ad return in one place, over time, by channel, product and campaign. |
+| This week (`/actions`) | What changed last week and up to three things to do, which the seller marks done or dismisses. Claude writes it from numbers First Light has worked out; without an API key, plain rules do. |
+| Today (`/today`) and the daily email | How yesterday went and one thing to do, worked out by plain rules. It's emailed every morning to sellers who have orders, until they switch it off. The time is one line in `vercel.json`; the channel is one file, `src/lib/notify/channel.ts`. |
+| Ask (`/ask`) | A Claude chat that looks up the seller's own orders and ads, and searches the web for market questions. 40 questions a day per seller. Without an API key it has five ready-made questions. |
+| Sample shop (`/demo`) | Everything above with made-up data. No login, no keys and no AI cost. |
+| Settings (`/settings`) and `/privacy` | Business name and category, "delete all my data", and how data is used. |
+
+Not in the MVP yet: live connections to Shopify, Instagram and Meta Ads (they need each platform's approval or a
+per-seller setup), reading DMs, and a direct WhatsApp connection.
 
 ### How the import handles messy sheets
 
@@ -43,7 +52,7 @@ npm run dev                  # open http://localhost:3000
 
 - **Next.js** (React) – the most common way to build a web app today; one codebase for pages and server code; deploys to Vercel in a click.
 - **Supabase** – sign-up/login and a Postgres database in one free service; "row level security" makes sure each seller can only see their own orders.
-- **Claude API** – suggests column mappings. Easy to extend later for the weekly brief and the chat.
+- **Claude API** – suggests column mappings, writes the weekly list and answers questions in the chat. All sums are done in code (`src/lib/shop/insights.ts`), so the AI explains numbers and never calculates them.
 - **Tailwind CSS** – styling.
 
 ## Code map
@@ -56,7 +65,12 @@ src/app/sheets/          the Google Sheet page (connection code, column choices)
 src/lib/sync/            turns what n8n sends into the importer's rows
 n8n/                     the n8n workflow to import (Google Sheet → First Light)
 templates/               a starter order sheet for sellers
-src/lib/import/          the import logic (reading, finding the table, mapping, flagging)
+src/lib/import/          the import logic (reading, finding the table, mapping, flagging, Shopify and Meta exports)
+src/lib/shop/            the sums, the weekly list rules and the ready-made answers
+src/lib/notify/          the daily email and who gets it
+src/lib/ai/              the chat and the AI-written weekly list
+src/lib/demo/            the sample shop
+src/components/shop/     the screens shared by real accounts and the sample shop
 src/lib/supabase/        login/session helpers
 supabase/migrations/     database tables
 test/fixtures/           the fake sample sheet used by the tests

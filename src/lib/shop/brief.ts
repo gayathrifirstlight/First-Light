@@ -5,6 +5,8 @@
 import { rupees } from "../format";
 import { addDays, daysBetween, mondayOf, shortDate } from "./dates";
 import { campaigns, change, isUnpaid, summarise, type Range } from "./insights";
+import * as messages from "./messages";
+import { repeatCustomers } from "./customers";
 import type { Shop } from "./types";
 
 export type Action = {
@@ -13,6 +15,10 @@ export type Action = {
   /** The numbers behind it. */
   why: string;
   how: string;
+  /** The money involved, always worked out here and never by the AI. */
+  stake?: { amount: number; label: string };
+  /** A WhatsApp message the seller can copy, change and send themselves. */
+  message?: string;
 };
 
 export type Brief = { headline: string; changes: string[]; actions: Action[] };
@@ -74,12 +80,15 @@ export function findActions(shop: Shop, today: string): Action[] {
   const overdue = active.filter((o) => isUnpaid(o) && o.order_date && daysBetween(o.order_date, today) >= 3);
   if (overdue.length > 0) {
     const value = overdue.reduce((s, o) => s + (o.total_amount ?? 0), 0);
-    const oldest = overdue.map((o) => o.order_date!).sort()[0];
+    const first = [...overdue].sort((a, b) => a.order_date!.localeCompare(b.order_date!))[0];
+    const oldest = first.order_date!;
     actions.push({
       id: "unpaid",
       title: `Follow up on ${overdue.length} unpaid ${overdue.length === 1 ? "order" : "orders"}`,
       why: `Up to ${rupees(value)} is still to come in${names(overdue.map((o) => o.customer_name))}. The oldest is from ${shortDate(oldest)}.`,
       how: "Send a short, friendly reminder with your payment link, oldest order first.",
+      stake: { amount: value, label: "still to come in" },
+      message: messages.payment(first),
     });
   }
 
@@ -100,6 +109,7 @@ export function findActions(shop: Shop, today: string): Action[] {
       how: better
         ? `Consider pausing it, or moving some of its budget to "${better.campaign}", and look again in a week.`
         : "Consider pausing it, or trying a new photo or audience, and look again in a week.",
+      stake: { amount: worst.spend, label: "spent on it in 14 days" },
     });
   } else if (best && best.returnOnAds! >= 3) {
     actions.push({
@@ -107,6 +117,7 @@ export function findActions(shop: Shop, today: string): Action[] {
       title: `Think about giving "${best.campaign}" more budget`,
       why: `In the last 14 days it cost ${rupees(best.spend)} and Meta counts ${rupees(best.reportedSales)} in sales, so ${best.returnOnAds}x back.`,
       how: "Raise the daily budget a little, about 20%, and check that the return holds for a week.",
+      stake: { amount: best.reportedSales ?? 0, label: "in sales from it in 14 days" },
     });
   }
 
@@ -119,6 +130,26 @@ export function findActions(shop: Shop, today: string): Action[] {
       title: `Send ${waiting.length} paid ${waiting.length === 1 ? "order that hasn't" : "orders that haven't"} gone out`,
       why: `They were paid for 5 or more days ago${names(waiting.map((o) => o.customer_name))}.`,
       how: "Post them, or message the customer with a new date. If they've gone, mark them as sent in your sheet.",
+      stake: { amount: waiting.reduce((s, o) => s + (o.total_amount ?? 0), 0), label: "in orders waiting to go out" },
+      message: messages.delay(waiting[0]),
+    });
+  }
+
+  const asked = shop.enquiries.filter((e) => {
+    const age = daysBetween(e.enquiry_date, today);
+    return e.status !== "ordered" && e.lost_reason !== "Only looking" && age >= 1 && age <= 14;
+  });
+  if (asked.length > 0) {
+    const priceOf = new Map(shop.products.map((p) => [p.name.trim().toLowerCase(), p.price ?? 0]));
+    const value = asked.reduce((s, e) => s + (priceOf.get(e.product?.trim().toLowerCase() ?? "") ?? 0), 0);
+    const latest = asked.find((e) => e.product) ?? asked[0];
+    actions.push({
+      id: "asked-not-bought",
+      title: `Get back to ${asked.length} ${asked.length === 1 ? "person" : "people"} who asked but didn't buy`,
+      why: `They asked in the last two weeks${names(asked.map((e) => e.customer_name))}.`,
+      how: "Send each one a short personal message. If they left over the price, a small bundle can work better than a discount.",
+      ...(value > 0 && { stake: { amount: value, label: "if they all bought what they asked about" } }),
+      message: messages.followUp(latest),
     });
   }
 
@@ -136,16 +167,20 @@ export function findActions(shop: Shop, today: string): Action[] {
       title: `Show off ${rising.name} this week`,
       why: `It sold ${rupees(rising.sales)} in the last 30 days, up from ${rupees(rising.before)} in the 30 days before.`,
       how: "Post it in a reel or story, pin it on your profile, and check you have enough stock.",
+      stake: { amount: rising.sales, label: "sold in 30 days" },
+      message: messages.feature(rising.name),
     });
   }
 
-  const quiet = quietRegulars(shop, today);
+  const quiet = repeatCustomers(shop).filter((c) => daysBetween(c.last, today) > 45);
   if (quiet.length > 0) {
     actions.push({
       id: "quiet-regulars",
       title: `Say hello to ${quiet.length} repeat ${quiet.length === 1 ? "customer" : "customers"} who've gone quiet`,
-      why: `They've each ordered twice or more, but not in the last 45 days${names(quiet)}.`,
+      why: `They've each ordered twice or more, but not in the last 45 days${names(quiet.map((c) => c.name))}.`,
       how: "Send a personal message about something new. Past buyers are usually easier to win than new ones.",
+      stake: { amount: Math.round(quiet.reduce((s, c) => s + c.total / c.count, 0)), label: "if each placed one more usual order" },
+      message: messages.missYou(quiet[0].name),
     });
   }
 
@@ -158,20 +193,4 @@ export function findActions(shop: Shop, today: string): Action[] {
     });
   }
   return actions;
-}
-
-function quietRegulars(shop: Shop, today: string): string[] {
-  const seen = new Map<string, { name: string; count: number; last: string }>();
-  for (const o of shop.orders) {
-    const key = (o.customer_contact ?? o.customer_name)?.trim().toLowerCase();
-    if (!key || !o.order_date || o.status !== "active") continue;
-    const c = seen.get(key) ?? { name: o.customer_name ?? o.customer_contact!, count: 0, last: "" };
-    c.count += 1;
-    if (o.order_date > c.last) c.last = o.order_date;
-    seen.set(key, c);
-  }
-  return [...seen.values()]
-    .filter((c) => c.count >= 2 && daysBetween(c.last, today) > 45)
-    .sort((a, b) => b.count - a.count)
-    .map((c) => c.name);
 }

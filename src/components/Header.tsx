@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { signOut } from "@/app/auth/actions";
 import { isDemoAccount } from "@/lib/demo/account";
+import NavLinks from "./NavLinks";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,13 +23,7 @@ export default async function Header() {
         </Link>
         {email ? (
           <>
-            <Link href="/dashboard">Overview</Link>
-            <Link href="/today">Today</Link>
-            <Link href="/actions">This week</Link>
-            <Link href="/enquiries">Enquiries</Link>
-            <Link href="/prices">Prices</Link>
-            <Link href="/ask">Ask</Link>
-            <Link href="/orders">Orders</Link>
+            <NavLinks base="" />
             <Link href="/import">Import</Link>
             <Link href="/settings">Settings</Link>
             <form action={signOut} className="ml-auto flex items-center gap-3">

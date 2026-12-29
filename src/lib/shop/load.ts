@@ -46,7 +46,7 @@ export async function loadShop(supabase: SupabaseClient, user: User): Promise<Sh
       supabase
         .from("products")
         .select(
-          "id, name, price, making_cost, packaging_cost, shipping_cost, other_cost, stock, stock_on, competitors:competitor_prices(id, competitor, price, checked_on)",
+          "id, name, price, making_cost, packaging_cost, shipping_cost, other_cost, stock, stock_on, competitors:competitor_prices(id, competitor, price, checked_on, claim)",
         )
         .eq("user_id", user.id)
         .order("name")
@@ -69,15 +69,16 @@ export async function loadWeek(supabase: SupabaseClient, user: User, today: stri
   return data;
 }
 
-export function shopProfile(user: User): Pick<Shop, "name" | "category" | "adTarget"> {
+export function shopProfile(user: User): Pick<Shop, "name" | "category" | "adTarget" | "orderGoal"> {
   if (isDemoAccount(user)) {
-    const { name, category, adTarget } = sampleShop(todayInIndia());
-    return { name, category, adTarget };
+    const { name, category, adTarget, orderGoal } = sampleShop(todayInIndia());
+    return { name, category, adTarget, orderGoal };
   }
   return {
     name: (user.user_metadata?.business_name as string | undefined) || "your business",
     category: (user.user_metadata?.category as string | undefined) || null,
     adTarget: Number(user.user_metadata?.ad_target) || null,
+    orderGoal: Number(user.user_metadata?.order_goal) || null,
   };
 }
 

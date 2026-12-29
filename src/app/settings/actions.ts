@@ -28,7 +28,7 @@ export async function saveDaily(formData: FormData) {
 export async function deleteMyData() {
   const { supabase, user } = await requireUser();
   let failed = false;
-  for (const table of ["orders", "sheet_connections", "imports", "ad_spend", "weekly_briefs", "chat_messages", "enquiries", "products"]) {
+  for (const table of ["orders", "sheet_connections", "imports", "ad_spend", "weekly_briefs", "chat_messages", "enquiries", "products", "monthly_briefs"]) {
     const { error } = await supabase.from(table).delete().eq("user_id", user.id);
     if (error) {
       console.error(`Deleting from ${table} failed:`, error);

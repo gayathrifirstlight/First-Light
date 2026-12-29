@@ -38,7 +38,7 @@ export type Enquiry = {
   lost_reason: string | null;
 };
 
-export type CompetitorPrice = { id: string; competitor: string; price: number; checked_on: string };
+export type CompetitorPrice = { id: string; competitor: string; price: number; checked_on: string; claim: string | null };
 
 export type Product = {
   id: string;
@@ -66,4 +66,6 @@ export type Shop = {
   products: Product[];
   /** ₹ back the seller wants for every ₹1 of ads. Null until they set it. */
   adTarget: number | null;
+  /** Orders a month the seller is aiming for. */
+  orderGoal: number | null;
 };

@@ -73,7 +73,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <summary className="cursor-pointer text-sm text-red-700">Delete all my data</summary>
           <form action={deleteMyData} className="mt-3 space-y-3">
             <p className="text-sm">
-              This removes every order, enquiry, product, price, ad report, weekly list, chat and Google Sheet connection from First Light. It
+              This removes every order, enquiry, product, price, ad report, weekly list, monthly brief, chat and Google Sheet connection from First Light. It
               can&apos;t be undone. Your own files, Shopify and ads aren&apos;t touched, and your login stays.
             </p>
             <button className="btn-secondary border-red-300 text-red-700">Yes, delete everything</button>

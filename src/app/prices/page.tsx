@@ -53,6 +53,7 @@ function ProductControls({ shop, product: p, today }: { shop: Shop; product: Pro
               <form action={deleteCompetitor.bind(null, c.id)} className="flex gap-3">
                 <span>
                   {c.competitor}, ₹{c.price}, checked {c.checked_on}
+                  {c.claim && `, "${c.claim}"`}
                 </span>
                 <button className="text-muted underline">Remove</button>
               </form>
@@ -67,6 +68,10 @@ function ProductControls({ shop, product: p, today }: { shop: Shop; product: Pro
           <label>
             Price (₹)
             <input name="price" type="number" required min={1} step="any" className="input w-24" />
+          </label>
+          <label>
+            What they say (optional)
+            <input name="claim" maxLength={100} placeholder="e.g. Free shipping" className="input w-44" />
           </label>
           <label>
             Checked on

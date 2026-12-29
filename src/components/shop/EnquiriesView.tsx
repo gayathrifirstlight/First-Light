@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { rupees } from "@/lib/format";
 import { shortDate } from "@/lib/shop/dates";
-import { demand, enquiryStats, inPeriod, lostReasons, monthToDate } from "@/lib/shop/enquiries";
+import { demand, enquiryStats, inPeriod, lostReasons, lastThirtyDays } from "@/lib/shop/enquiries";
 import type { Enquiry, Shop } from "@/lib/shop/types";
 import Stat from "./Stat";
 
@@ -10,24 +10,23 @@ const STATUS = { open: "Still open", ordered: "Ordered", lost: "Didn't buy" } as
 
 /** Enquiry numbers and the log. `edit` adds controls to each row; the sample shop leaves it out. */
 export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today: string; edit?: (e: Enquiry) => ReactNode }) {
-  const { now, before } = monthToDate(today);
+  const { now, before } = lastThirtyDays(today);
   const stats = enquiryStats(shop, now);
   const last = enquiryStats(shop, before);
   const list = inPeriod(shop.enquiries, now);
   const asked = demand(list).slice(0, 8);
   const reasons = lostReasons(list).slice(0, 6);
-  const lastDays = `${shortDate(before.from)} to ${shortDate(before.to)}`;
 
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">This month so far</h2>
+        <h2 className="text-lg font-semibold">Last 30 days</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="Enquiries" value={String(stats.total)} note={`${last.total} from ${lastDays}`} />
+          <Stat label="Enquiries" value={String(stats.total)} note={`${last.total} in the 30 days before`} />
           <Stat
             label="Became orders"
             value={stats.conversion === null ? "—" : `${stats.conversion}%`}
-            note={`${stats.ordered} ordered${last.conversion === null ? "" : `, ${last.conversion}% last month`}`}
+            note={`${stats.ordered} ordered${last.conversion === null ? "" : `, ${last.conversion}% before`}`}
           />
           <Stat
             label="Ad cost per enquiry"
@@ -75,7 +74,7 @@ export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today
           <section className="card">
             <h2 className="mb-3 text-lg font-semibold">Why people didn&apos;t buy</h2>
             {reasons.length === 0 ? (
-              <p className="text-sm text-muted">Nobody has been marked as lost this month.</p>
+              <p className="text-sm text-muted">Nobody has been marked as lost in this time.</p>
             ) : (
               <table className="w-full text-sm">
                 <tbody className="tabular-nums">
@@ -125,5 +124,5 @@ export default function EnquiriesView({ shop, today, edit }: { shop: Shop; today
   );
 }
 
-const was = (n: number | null) => (n === null ? undefined : `${rupees(n)} last month`);
-const adNote = (spend: number, what: string) => (spend === 0 ? "No ad spend this month" : `No ${what} from an ad yet`);
+const was = (n: number | null) => (n === null ? undefined : `${rupees(n)} before`);
+const adNote = (spend: number, what: string) => (spend === 0 ? "No ad spend in this time" : `No ${what} from an ad yet`);

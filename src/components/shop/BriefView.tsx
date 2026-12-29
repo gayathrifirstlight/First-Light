@@ -2,6 +2,8 @@
 
 import { useOptimistic, useTransition } from "react";
 import type { ActionStatus, Brief } from "@/lib/shop/brief";
+import ReadyMessage from "./ReadyMessage";
+import Stake from "./Stake";
 
 type Statuses = Record<string, ActionStatus>;
 
@@ -50,8 +52,10 @@ export default function BriefView({
           return (
             <article key={a.id} className={`card space-y-2 ${status ? "opacity-60" : ""}`}>
               <h3 className="font-semibold">{a.title}</h3>
+              <Stake stake={a.stake} />
               <p className="text-sm">{a.why}</p>
               <p className="text-sm text-muted">{a.how}</p>
+              {a.message && !status && <ReadyMessage message={a.message} />}
               {onStatus && (
                 <div className="flex items-center gap-2 pt-1">
                   {status ? (

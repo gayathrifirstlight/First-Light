@@ -99,7 +99,7 @@ The code is what tells First Light which seller the orders belong to, so treat i
 
 - **Every seller's sheet looks different, and that's fine.** First Light finds the header row,
   skips titles, month headings, blank rows and TOTAL rows, and suggests what each column means.
-  If a seller is starting fresh, give them the template: `templates/orders-template.csv`
+  If a seller is starting fresh, give them the template: `public/first-light-orders-template.csv` (also a download link on the Import page)
   (in Google Sheets: **File → Import → Upload**).
 - **If the seller adds, removes or renames a column**, First Light matches the columns again
   automatically and the Google Sheet page says so. Have a quick look at the column choices then.

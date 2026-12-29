@@ -2,20 +2,20 @@ import { describe, expect, it } from "vitest";
 import { sampleShop } from "../demo/sampleShop";
 import { findAlerts } from "./alerts";
 import { addDays } from "./dates";
-import { demand, enquiryStats, lostReasons, monthToDate } from "./enquiries";
+import { demand, enquiryStats, inPeriod, lostReasons, lastThirtyDays } from "./enquiries";
 import { nextFestival } from "./festivals";
 import { checkPrice, margin, priceFor, stockLeft } from "./prices";
 import type { Enquiry, Product, Shop, ShopOrder } from "./types";
 
 const TODAY = "2026-12-29";
-const empty: Shop = { name: "Test", category: null, orders: [], ads: [], enquiries: [], products: [], adTarget: null };
+const empty: Shop = { name: "Test", category: null, orders: [], ads: [], enquiries: [], products: [], adTarget: null, orderGoal: null };
 const enquiry = (e: Partial<Enquiry>): Enquiry => ({
   id: "1", enquiry_date: "2026-12-10", customer_name: null, channel: "Instagram", product: "Ring", status: "open", lost_reason: null, ...e,
 });
 const product = (p: Partial<Product>): Product => ({
   id: "1", name: "Ring", price: 1000, making_cost: null, packaging_cost: 0, shipping_cost: 0, other_cost: 0, stock: null, stock_on: null, competitors: [], ...p,
 });
-const rival = (competitor: string, price: number, checked_on = "2026-12-20") => ({ id: competitor + checked_on, competitor, price, checked_on });
+const rival = (competitor: string, price: number, checked_on = "2026-12-20") => ({ id: competitor + checked_on, competitor, price, checked_on, claim: null });
 const order = (o: Partial<ShopOrder>): ShopOrder => ({
   order_date: "2026-12-20", customer_name: null, customer_contact: null, channel: null, product: "Ring", items: null, quantity: 1,
   total_amount: 1, payment_status: "paid", delivery_status: null, status: "active", review_notes: [], ...o,
@@ -28,16 +28,14 @@ describe("enquiries", () => {
       enquiry({ channel: "Ad", status: "ordered" }), enquiry({ channel: "Ad", status: "lost" }), enquiry({ status: "ordered" }),
       enquiry({}), enquiry({ enquiry_date: "2026-11-10" }),
     ];
-    expect(enquiryStats({ enquiries, ads: [ad] }, monthToDate(TODAY).now)).toEqual({
+    expect(enquiryStats({ enquiries, ads: [ad] }, lastThirtyDays(TODAY).now)).toEqual({
       total: 4, ordered: 2, lost: 1, open: 1, conversion: 50, adSpend: 600, costPerEnquiry: 300, costPerOrder: 600,
     });
-    expect(enquiryStats({ enquiries: [enquiry({})], ads: [ad] }, monthToDate(TODAY).now)).toMatchObject({ costPerEnquiry: null, costPerOrder: null });
+    expect(enquiryStats({ enquiries: [enquiry({})], ads: [ad] }, lastThirtyDays(TODAY).now)).toMatchObject({ costPerEnquiry: null, costPerOrder: null });
   });
 
-  it("compares the same days of last month, also when it's shorter or in another year", () => {
-    expect(monthToDate(TODAY).before).toEqual({ from: "2026-11-01", to: "2026-11-29" });
-    expect(monthToDate("2027-03-31").before).toEqual({ from: "2027-02-01", to: "2027-02-28" });
-    expect(monthToDate("2027-01-05").before).toEqual({ from: "2026-12-01", to: "2026-12-05" });
+  it("compares with the 30 days before", () => {
+    expect(lastThirtyDays(TODAY)).toEqual({ now: { from: "2026-11-30", to: TODAY }, before: { from: "2026-10-31", to: "2026-11-29" } });
   });
 
   it("groups what was asked for and why it was lost, whatever the letter case", () => {
@@ -95,6 +93,23 @@ describe("alerts", () => {
     expect(nextFestival(TODAY)?.name).toBe("Makar Sankranti and Pongal");
     expect(nextFestival("2027-05-20")).toBeNull();
     expect(findAlerts(empty, "2027-10-29")[0].title).toBe("Today is Diwali");
+  });
+
+  it("has a believable enquiry story in the sample shop, whatever the day", () => {
+    for (let i = 0; i < 45; i++) {
+      const today = addDays(TODAY, i);
+      const s = sampleShop(today);
+      const { now, before } = lastThirtyDays(today);
+      const [a, b] = [enquiryStats(s, now), enquiryStats(s, before)];
+      for (const x of [a, b]) {
+        expect(x.conversion).toBeGreaterThan(20);
+        expect(x.conversion).toBeLessThan(60);
+      }
+      expect(a.costPerEnquiry! / b.costPerEnquiry!).toBeLessThan(2.5);
+      expect(a.costPerOrder! / b.costPerOrder!).toBeLessThan(3);
+      const necklace = demand(inPeriod(s.enquiries, now)).find((d) => d.product === "Layered necklace")!;
+      expect(necklace.ordered).toBeGreaterThan(3);
+    }
   });
 
   it("has every kind of alert and price flag in the sample shop, whatever the day", () => {

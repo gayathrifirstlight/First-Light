@@ -10,7 +10,7 @@ import { aiIsOn, anthropic, FALLBACK, MODEL } from "./client";
 const BriefSchema = z.object({
   headline: z.string(),
   changes: z.array(z.string()),
-  actions: z.array(z.object({ title: z.string(), why: z.string(), how: z.string() })),
+  actions: z.array(z.object({ title: z.string(), why: z.string(), how: z.string(), suggestion: z.string().nullable() })),
 });
 
 const SYSTEM = `You write the weekly action list in First Light, an app for small Indian sellers who sell through
@@ -21,6 +21,7 @@ Write:
 - changes: up to three short sentences on what changed and, where the facts show it, why.
 - actions: up to three things worth doing this week, most valuable first. Each has a short title that starts
   with a verb, a "why" with the numbers behind it, and a "how" with one or two practical steps.
+  Set "suggestion" to the id of the suggestion it comes from, or null.
 
 Rules:
 - Use only numbers from the facts, exactly as given, in rupees written like ₹12,500. Don't work out new ones.
@@ -37,6 +38,7 @@ export async function writeBrief(shop: Shop, today: string): Promise<{ source: "
   if (!aiIsOn()) return rules;
 
   const week = lastWeek(today);
+  const suggestions = findActions(shop, today);
   const facts = {
     today,
     sells: shop.category,
@@ -44,7 +46,7 @@ export async function writeBrief(shop: Shop, today: string): Promise<{ source: "
     weekBefore: forPrompt(summarise(shop, { from: addDays(week.from, -7), to: addDays(week.from, -1) })),
     last30Days: forPrompt(summarise(shop, { from: addDays(today, -29), to: today })),
     campaignsLast14Days: campaigns(shop.ads, { from: addDays(today, -14), to: addDays(today, -1) }).slice(0, 10),
-    suggestions: findActions(shop, today).map(({ title, why, how }) => ({ title, why, how })),
+    suggestions: suggestions.map(({ id, title, why, how }) => ({ id, title, why, how })),
   };
 
   try {
@@ -63,7 +65,11 @@ export async function writeBrief(shop: Shop, today: string): Promise<{ source: "
       brief: {
         headline,
         changes: changes.slice(0, 3),
-        actions: actions.slice(0, 3).map((a, i) => ({ id: `ai-${i + 1}`, ...a })),
+        actions: actions.slice(0, 3).map(({ suggestion, ...a }, i) => {
+          // The money and the message come from our own sums, not from the AI.
+          const from = suggestions.find((s) => s.id === suggestion);
+          return { id: `ai-${i + 1}`, ...a, stake: from?.stake, message: from?.message };
+        }),
       },
     };
   } catch (err) {

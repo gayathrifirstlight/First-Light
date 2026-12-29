@@ -14,10 +14,10 @@ npm install
 
 1. Go to https://supabase.com, sign up, and click **New project**. Pick a region close to your sellers
    (e.g. Mumbai). Save the database password somewhere safe.
-2. When it's ready, open **SQL Editor → New query** and run the six files in `supabase/migrations/`, one at a
+2. When it's ready, open **SQL Editor → New query** and run the seven files in `supabase/migrations/`, one at a
    time, in date order: paste everything from the file and click **Run**. This creates the tables and the rules
    that keep each seller's data private. **Already ran some of them?** Run the ones you
-   haven't. They're safe to run twice, and the app shows errors until all six are done.
+   haven't. They're safe to run twice, and the app shows errors until all seven are done.
 3. Open **Project Settings → API** (or the **Connect** button). Copy the **Project URL** and the
    **publishable** (or "anon") key.
 4. **Authentication → Sign In / Providers → Email**: switch off "Confirm email" while you're testing. Supabase's own
@@ -32,7 +32,7 @@ Go to https://console.anthropic.com → **API Keys** → **Create key**. Without
 works but column suggestions come from simple keyword rules instead of AI, the weekly list uses plain rules, and
 the chat only has five ready-made questions.
 
-Each chat answer and weekly list costs a little credit. Set a monthly limit in the console under **Billing**
+Each chat answer, weekly list and market check costs a little credit. Set a monthly limit in the console under **Billing**
 before you invite testers.
 
 ## 4. Add the keys

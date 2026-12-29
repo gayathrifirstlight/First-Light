@@ -53,7 +53,7 @@ export function sampleShop(today: string): Shop {
       orders.push({
         order_date: date,
         customer_name: customer,
-        customer_contact: channel === "WhatsApp" ? null : `@${customer.toLowerCase()}.sample`,
+        customer_contact: `@${customer.toLowerCase()}.sample`,
         channel,
         product: product.name,
         items: null,
@@ -83,28 +83,41 @@ export function sampleShop(today: string): Shop {
       });
     }
   };
-  addAds("Necklace reel", 75, 180, 3.4);
+  addAds("Necklace reel", 92, 180, 3.4);
   addAds("Festive sale", 28, 220, 0.8);
 
+  // Every second Instagram or WhatsApp order of the last week, and all the earlier ones, began
+  // as an enquiry. The rest asked and didn't buy. That keeps this page in step with the orders,
+  // and makes the last week quiet enough for the slow-week alert.
   const enquiries: Enquiry[] = [];
-  const REASONS = ["Price too high", "Price too high", "Stopped replying", "Stopped replying", "Out of stock", "Delivery too slow"];
-  for (let ago = 75; ago >= 0; ago--) {
-    // The last week is quiet, so the slow-week alert has something to say.
-    const count = ago < 8 ? (ago % 2 ? 1 : 2) : 2 + Math.floor(random() * 3);
+  const REASONS = ["Price too high", "Stopped replying", "Price too high", "Delivery too slow", "Stopped replying", "Out of stock"];
+  // More people come from ads once the second campaign starts.
+  const source = (ago: number, otherwise: string) => (random() < (ago <= 28 ? 0.58 : 0.32) ? "Ad" : otherwise);
+  const addEnquiry = (ago: number, e: Pick<Enquiry, "customer_name" | "channel" | "product" | "status" | "lost_reason">) =>
+    enquiries.push({ id: `sample-${enquiries.length}`, enquiry_date: addDays(today, -ago), ...e });
+
+  orders
+    .filter((o) => o.status === "active" && (o.channel === "Instagram" || o.channel === "WhatsApp"))
+    .forEach((o, i) => {
+      const ago = daysBetween(o.order_date!, today);
+      if (ago < 8 && i % 2) return;
+      addEnquiry(ago, { customer_name: o.customer_name, channel: source(ago, o.channel!), product: o.product, status: "ordered", lost_reason: null });
+    });
+  for (let ago = DAYS; ago >= 1; ago--) {
+    const count = ago < 8 ? Number(ago % 3 === 0) : 1 + Math.floor(random() * 3);
     for (let i = 0; i < count; i++) {
-      const roll = random();
-      const status = ago < 5 && roll < 0.6 ? "open" : roll < 0.42 ? "ordered" : roll < 0.9 ? "lost" : "open";
-      enquiries.push({
-        id: `sample-${ago}-${i}`,
-        enquiry_date: addDays(today, -ago),
+      const wanted = pick([...PRODUCTS, { name: "Bridal set", price: 0, weight: 3 }]).name;
+      const open = ago < 5 || random() < 0.12;
+      addEnquiry(ago, {
         customer_name: CUSTOMERS[Math.floor(random() * CUSTOMERS.length)],
-        channel: pick([{ name: "Instagram", weight: 4 }, { name: "Ad", weight: 4 }, { name: "WhatsApp", weight: 3 }, { name: "Word of mouth", weight: 1 }]).name,
-        product: pick([...PRODUCTS, { name: "Bridal set", price: 0, weight: 2 }]).name,
-        status,
-        lost_reason: status === "lost" ? REASONS[Math.floor(random() * REASONS.length)] : null,
+        channel: source(ago, random() < 0.6 ? "Instagram" : "WhatsApp"),
+        product: wanted,
+        status: open ? "open" : "lost",
+        lost_reason: open ? null : wanted === "Bridal set" ? "You don't make it yet" : REASONS[Math.floor(random() * REASONS.length)],
       });
     }
   }
+  enquiries.sort((a, b) => a.enquiry_date.localeCompare(b.enquiry_date));
 
   // Stock was "counted" two weeks ago. The necklace is always nearly sold out today.
   const stock_on = addDays(today, -14);
@@ -125,7 +138,11 @@ export function sampleShop(today: string): Shop {
       competitor: `Shop ${"ABC"[i]}`,
       price,
       checked_on: addDays(today, -4 - i * 3),
-    })),
+      claim: ["Free shipping", "Handmade, 7-day returns", "Cash on delivery"][i],
+    })).concat(
+      // Shop A dropped its necklace price since the check before.
+      name === "Layered necklace" ? [{ id: "older", competitor: "Shop A", price: 1549, checked_on: addDays(today, -40), claim: "Free shipping" }] : [],
+    ),
   });
 
   return {
@@ -138,6 +155,7 @@ export function sampleShop(today: string): Shop {
       product("Silver anklet", 690, 30, 70, 130, 11, [1099, 1250]),
     ],
     adTarget: 2.5,
+    orderGoal: 70,
     name: "Marigold Studio",
     category: "handmade jewellery",
     orders: orders.sort((a, b) => daysBetween(a.order_date!, b.order_date!)),

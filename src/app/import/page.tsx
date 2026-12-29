@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { isDemoAccount } from "@/lib/demo/account";
 import { requireUser } from "@/lib/supabase/server";
+import { TemplateLink } from "@/components/shop/SetupList";
 import ImportWizard from "./ImportWizard";
 
 export const metadata = { title: "Import orders · First Light" };
@@ -26,6 +27,9 @@ export default async function ImportPage() {
       </p>
       <div className="pt-4">
         <ImportWizard />
+      </div>
+      <div className="pt-2">
+        <TemplateLink />
       </div>
       <p className="pt-2 text-sm text-muted">
         Keep your orders in a Google Sheet?{" "}

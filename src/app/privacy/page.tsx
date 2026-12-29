@@ -7,13 +7,13 @@ export default function PrivacyPage() {
       <p>First Light is an early version, shared with a small group of sellers to try out.</p>
       <h2 className="text-lg font-semibold">What we keep</h2>
       <p>
-        The orders, enquiries, prices and ad reports you add, your business name and what you sell, your weekly lists, and the questions you
+        The orders, enquiries, prices and ad reports you add, your business name and what you sell, your weekly lists and monthly briefs, and the questions you
         ask in the chat with their answers. Other sellers can&apos;t see any of it. The person who runs First Light can,
         and uses it to fix problems and make the app better.
       </p>
       <h2 className="text-lg font-semibold">What goes to the AI</h2>
       <p>
-        First Light uses Claude, made by Anthropic. When you ask a question, write a weekly list or import an order
+        First Light uses Claude, made by Anthropic. When you ask a question, write a weekly list or monthly brief, or import an order
         sheet, the details needed for that are sent to Claude. That can include customer names and orders, and a few
         example rows from a sheet you import.
       </p>

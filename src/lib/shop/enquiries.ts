@@ -1,7 +1,7 @@
 // The sums behind the Enquiries page: who asked, who bought, and what it cost to get them.
 
 import { addDays } from "./dates";
-import { adTotals, type Range } from "./insights";
+import { adTotals, periodBefore, type Range } from "./insights";
 import type { Enquiry, Shop } from "./types";
 
 export type EnquiryStats = {
@@ -37,12 +37,10 @@ export function enquiryStats(shop: Pick<Shop, "enquiries" | "ads">, range: Range
   };
 }
 
-/** This month so far, and the same days of last month, so the two can be compared fairly. */
-export function monthToDate(today: string): { now: Range; before: Range } {
-  const now = { from: `${today.slice(0, 8)}01`, to: today };
-  const lastDay = addDays(now.from, -1);
-  const sameDay = `${lastDay.slice(0, 8)}${today.slice(8)}`;
-  return { now, before: { from: `${lastDay.slice(0, 8)}01`, to: sameDay < lastDay ? sameDay : lastDay } };
+/** The last 30 days, today included, and the 30 before. Early in a month, "this month" would say very little. */
+export function lastThirtyDays(today: string): { now: Range; before: Range } {
+  const now = { from: addDays(today, -29), to: today };
+  return { now, before: periodBefore(now) };
 }
 
 export type Demand = { product: string; asked: number; ordered: number; lost: number };

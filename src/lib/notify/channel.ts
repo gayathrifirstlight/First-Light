@@ -12,8 +12,8 @@ export type Message = {
   subject: string;
   text: string;
   html: string;
-  /** A link that stops these messages without logging in. */
-  stop: string;
+  /** A link that stops these messages without logging in, for ones that come by themselves. */
+  stop?: string;
   /** The same key never sends twice within a day. */
   key: string;
 };
@@ -36,7 +36,9 @@ export async function send(message: Message): Promise<void> {
       subject: message.subject,
       text: message.text,
       html: message.html,
-      headers: { "List-Unsubscribe": `<${message.stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+      ...(message.stop && {
+        headers: { "List-Unsubscribe": `<${message.stop}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+      }),
     }),
     signal: AbortSignal.timeout(15000),
   });

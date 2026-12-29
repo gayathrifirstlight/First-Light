@@ -24,6 +24,8 @@ const FESTIVALS = [
 
 const NOTICE_DAYS = 60;
 
+export const upcomingFestivals = (today: string, count: number) => FESTIVALS.filter((f) => f.date >= today).slice(0, count);
+
 /** The next one, if it's close enough to plan for. */
 export function nextFestival(today: string) {
   return FESTIVALS.find((f) => f.date >= today && f.date <= addDays(today, NOTICE_DAYS)) ?? null;

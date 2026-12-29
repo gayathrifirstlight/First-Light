@@ -27,6 +27,7 @@ const CompetitorInput = z.object({
   competitor: z.string().trim().min(1).max(100),
   price: z.coerce.number().positive().max(MAX),
   checked_on: z.iso.date(),
+  claim: z.string().trim().max(100).transform((s) => s || null),
 });
 
 export async function saveProduct(id: string | null, formData: FormData) {

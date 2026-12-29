@@ -15,11 +15,15 @@ open `/demo`, a sample shop with made-up data.
 | Google Sheet sync (`/sheets`) | Connect a seller's Google Sheet once. n8n reads it every 30 minutes and First Light keeps a fresh copy of those orders, using the same tidy-up and flagging as the upload. Setup: **[GOOGLE-SHEETS.md](GOOGLE-SHEETS.md)**. |
 | Shopify orders and ad spend (`/import`) | Upload Shopify's order export or a Meta Ads report. They're recognised by their columns, so there's nothing to match up. Uploading a newer file updates what's there and never counts twice. |
 | Overview (`/dashboard`) and Orders (`/orders`) | Sales, orders, unpaid orders and ad return in one place, over time, by channel, product and campaign. |
-| This week (`/actions`) | What changed last week and up to three things to do, which the seller marks done or dismisses. Claude writes it from numbers First Light has worked out; without an API key, plain rules do. |
+| This week (`/actions`) | What changed last week and up to three things to do, each with the money involved and, where it helps, a WhatsApp message to copy. The seller marks each one done or dismisses it. Claude writes it from numbers First Light has worked out; without an API key, plain rules do. |
 | Today (`/today`) and the daily email | How yesterday went and one thing to do, worked out by plain rules. It's emailed every morning to sellers who have orders, until they switch it off. The time is one line in `vercel.json`; the channel is one file, `src/lib/notify/channel.ts`. |
 | Alerts (on Today) | Ads against the seller's own target, a slow week, low stock and the next festival. Festival dates are a list in `src/lib/shop/festivals.ts` that needs 2028 added before the end of 2027. |
-| Enquiries (`/enquiries`) | A log of everyone who asked: how many became orders, why others didn't buy, what people want, and ad cost per enquiry and order, against the same days last month. |
+| Enquiries (`/enquiries`) | A log of everyone who asked: how many became orders, why others didn't buy, what people want, and ad cost per enquiry and order, against the 30 days before. |
 | Prices (`/prices`) | Each product against competitor prices the seller has noted, flagged lower, fair or higher, with cost, margin and stock. Plus a price calculator. |
+| Monthly brief (`/monthly`) | What happened last month, why it matters and what to do. The app works out the facts and Claude words them. Any figure that isn't in the facts is flagged, and nothing is emailed until the seller approves it. |
+| Market (`/market`) | What people ask for, gaps, a competitor tracker with dates checked, and a festival calendar. |
+| Growth (`/growth`) | A monthly order goal, repeat customers and a festival planner. |
+| Set up (`/start`) | A checklist that ticks itself off, and an order sheet template. |
 | Ask (`/ask`) | A Claude chat that looks up the seller's own orders and ads, and searches the web for market questions. 40 questions a day per seller. Without an API key it has five ready-made questions. |
 | Sample shop (`/demo`) | Everything above with made-up data. No login, no keys and no AI cost. |
 | Settings (`/settings`) and `/privacy` | Business name and category, "delete all my data", and how data is used. |
@@ -67,11 +71,10 @@ src/app/api/sync/        receives a Google Sheet from n8n and saves its orders
 src/app/sheets/          the Google Sheet page (connection code, column choices)
 src/lib/sync/            turns what n8n sends into the importer's rows
 n8n/                     the n8n workflow to import (Google Sheet → First Light)
-templates/               a starter order sheet for sellers
 src/lib/import/          the import logic (reading, finding the table, mapping, flagging, Shopify and Meta exports)
-src/lib/shop/            the sums, the weekly list rules and the ready-made answers
-src/lib/notify/          the daily email and who gets it
-src/lib/ai/              the chat and the AI-written weekly list
+src/lib/shop/            the sums, the suggestion and monthly rules, and the WhatsApp messages
+src/lib/notify/          the daily and monthly emails and who gets them
+src/lib/ai/              the chat and the AI wording for the weekly list and monthly brief
 src/lib/demo/            the sample shop
 src/components/shop/     the screens shared by real accounts and the sample shop
 src/lib/supabase/        login/session helpers

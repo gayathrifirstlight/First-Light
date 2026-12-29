@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { DailyUpdate } from "@/lib/shop/daily";
 import AlertsList from "./AlertsList";
+import ReadyMessage from "./ReadyMessage";
+import Stake from "./Stake";
 
 /** The daily update, as it's shown in the app and the sample shop. */
 export default function DailyView({ update, base }: { update: DailyUpdate; base: "" | "/demo" }) {
@@ -23,8 +25,10 @@ export default function DailyView({ update, base }: { update: DailyUpdate; base:
         <section className="card space-y-2">
           <h2 className="text-sm text-muted">One thing for today</h2>
           <p className="font-semibold">{action.title}</p>
+          <Stake stake={action.stake} />
           <p className="text-sm">{action.why}</p>
           <p className="text-sm text-muted">{action.how}</p>
+          {action.message && <ReadyMessage message={action.message} />}
         </section>
       )}
       <div className="flex flex-wrap gap-3">

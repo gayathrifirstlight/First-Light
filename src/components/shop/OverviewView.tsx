@@ -4,6 +4,7 @@ import { addDays } from "@/lib/shop/dates";
 import { campaigns, change, orderDates, periodBefore, salesOverTime, summarise, type Range } from "@/lib/shop/insights";
 import type { Shop } from "@/lib/shop/types";
 import SalesChart from "./SalesChart";
+import Stat from "./Stat";
 
 const PERIODS = { "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days", all: "Everything" } as const;
 type Period = keyof typeof PERIODS;
@@ -138,16 +139,6 @@ function compare(now: number, before: number | undefined): string | undefined {
   const diff = change(now, before);
   if (diff === null) return undefined;
   return diff === 0 ? "Same as the period before" : `${diff > 0 ? "▲" : "▼"} ${Math.abs(diff)}% on the period before`;
-}
-
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="card p-4">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-xl font-semibold sm:text-2xl">{value}</p>
-      {note && <p className="mt-1 text-xs text-muted">{note}</p>}
-    </div>
-  );
 }
 
 function Rows({ rows }: { rows: { name: string; detail: string; sales: number }[] }) {

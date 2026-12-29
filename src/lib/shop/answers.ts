@@ -4,7 +4,9 @@
 import { rupees } from "../format";
 import { findActions } from "./brief";
 import { addDays, shortDate } from "./dates";
+import { demand, enquiryStats, inPeriod, lostReasons } from "./enquiries";
 import { campaigns, change, isUnpaid, periodBefore, summarise } from "./insights";
+import { checkPrice, productMargin } from "./prices";
 import type { Shop } from "./types";
 
 export const READY_QUESTIONS = [
@@ -13,6 +15,8 @@ export const READY_QUESTIONS = [
   "Are my ads paying off?",
   "Who still owes me money?",
   "What should I focus on next?",
+  "Why am I losing enquiries?",
+  "Are my prices right?",
 ] as const;
 
 /** Answers in simple markdown (bold and "- " lists), or null if it isn't a ready-made question. */
@@ -67,6 +71,29 @@ export function readyAnswer(question: string, shop: Shop, today: string): string
       const actions = findActions(shop, today).slice(0, 3);
       if (actions.length === 0) return "Nothing stands out right now.";
       return ["Here's what stands out:", ...actions.map((a) => `- **${a.title}.** ${a.why}`), "", "It's your call which of these to do."].join("\n");
+    }
+    case READY_QUESTIONS[5]: {
+      const stats = enquiryStats(shop, month);
+      if (stats.total === 0) return "There are no enquiries logged in the last 30 days. You can add them on the Enquiries page.";
+      const list = inPeriod(shop.enquiries, month);
+      const missed = demand(list.filter((e) => e.status === "lost"))[0];
+      return [
+        `In the last 30 days ${stats.total} people asked and **${stats.ordered} ordered** (${stats.conversion}%). ${stats.lost} didn't buy.`,
+        ...lostReasons(list).slice(0, 4).map((r) => `- **${r.reason}**: ${r.count}`),
+        ...(missed ? ["", `The one you lost most often was **${missed.product}** (${missed.lost}).`] : []),
+      ].join("\n");
+    }
+    case READY_QUESTIONS[6]: {
+      const checked = shop.products.map((p) => ({ p, check: checkPrice(p, today), m: productMargin(p) })).filter((x) => x.check.verdict);
+      if (checked.length === 0) return "Add a product and at least two competitor prices on the Prices page, and this will compare them.";
+      const words = { under: "lower than others", fair: "about the same as others", over: "higher than others" };
+      return [
+        "Against the competitor prices you've noted:",
+        ...checked.map(({ p, check, m }) =>
+          `- **${p.name}** at ${rupees(p.price)} is ${words[check.verdict!]} (${check.gap! > 0 ? "+" : ""}${check.gap}%)${m ? `, and leaves you ${rupees(m.profit)} (${m.percent}%)` : ""}`),
+        "",
+        "A higher price isn't wrong if your quality or service is better. It's your call.",
+      ].join("\n");
     }
     default:
       return null;

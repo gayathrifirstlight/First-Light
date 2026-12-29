@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { DailyUpdate } from "@/lib/shop/daily";
+import AlertsList from "./AlertsList";
 
 /** The daily update, as it's shown in the app and the sample shop. */
 export default function DailyView({ update, base }: { update: DailyUpdate; base: "" | "/demo" }) {
-  const { headline, details, action } = update;
+  const { headline, details, alerts, action } = update;
   return (
     <div className="space-y-6">
       <section className="card space-y-3">
@@ -17,6 +18,7 @@ export default function DailyView({ update, base }: { update: DailyUpdate; base:
           </ul>
         )}
       </section>
+      <AlertsList alerts={alerts} />
       {action && (
         <section className="card space-y-2">
           <h2 className="text-sm text-muted">One thing for today</h2>

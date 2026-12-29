@@ -13,7 +13,7 @@ const order = (o: Partial<ShopOrder>): ShopOrder => ({
   items: null, quantity: 1, total_amount: 1000, payment_status: "paid", delivery_status: "Sent", status: "active",
   review_notes: [], ...o,
 });
-const shop = (orders: ShopOrder[], ads: Shop["ads"] = []): Shop => ({ name: "Test", category: null, orders, ads });
+const shop = (orders: ShopOrder[], ads: Shop["ads"] = []): Shop => ({ name: "Test", category: null, orders, ads, enquiries: [], products: [], adTarget: null });
 const december = { from: "2026-12-01", to: "2026-12-31" };
 
 describe("dates", () => {
@@ -118,7 +118,7 @@ describe("weekly list", () => {
       const today = addDays(TODAY, i);
       const s = sampleShop(today);
       expect(briefFromRules(s, today).actions).toHaveLength(3);
-      for (const q of READY_QUESTIONS) expect(readyAnswer(q, s, today)).toMatch(/₹/);
+      for (const q of READY_QUESTIONS) expect(readyAnswer(q, s, today)).toMatch(/\d/);
     }
   });
 });

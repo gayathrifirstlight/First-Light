@@ -17,6 +17,9 @@ open `/demo`, a sample shop with made-up data.
 | Overview (`/dashboard`) and Orders (`/orders`) | Sales, orders, unpaid orders and ad return in one place, over time, by channel, product and campaign. |
 | This week (`/actions`) | What changed last week and up to three things to do, which the seller marks done or dismisses. Claude writes it from numbers First Light has worked out; without an API key, plain rules do. |
 | Today (`/today`) and the daily email | How yesterday went and one thing to do, worked out by plain rules. It's emailed every morning to sellers who have orders, until they switch it off. The time is one line in `vercel.json`; the channel is one file, `src/lib/notify/channel.ts`. |
+| Alerts (on Today) | Ads against the seller's own target, a slow week, low stock and the next festival. Festival dates are a list in `src/lib/shop/festivals.ts` that needs 2028 added before the end of 2027. |
+| Enquiries (`/enquiries`) | A log of everyone who asked: how many became orders, why others didn't buy, what people want, and ad cost per enquiry and order, against the same days last month. |
+| Prices (`/prices`) | Each product against competitor prices the seller has noted, flagged lower, fair or higher, with cost, margin and stock. Plus a price calculator. |
 | Ask (`/ask`) | A Claude chat that looks up the seller's own orders and ads, and searches the web for market questions. 40 questions a day per seller. Without an API key it has five ready-made questions. |
 | Sample shop (`/demo`) | Everything above with made-up data. No login, no keys and no AI cost. |
 | Settings (`/settings`) and `/privacy` | Business name and category, "delete all my data", and how data is used. |

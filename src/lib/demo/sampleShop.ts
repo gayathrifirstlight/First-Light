@@ -2,7 +2,7 @@
 // data. Dates are worked out from today, and everything else is always the same.
 
 import { addDays, daysBetween } from "../shop/dates";
-import type { AdSpend, Shop, ShopOrder } from "../shop/types";
+import type { AdSpend, Enquiry, Product, Shop, ShopOrder } from "../shop/types";
 
 const PRODUCTS = [
   { name: "Jhumka earrings", price: 899, weight: 5 },
@@ -83,10 +83,61 @@ export function sampleShop(today: string): Shop {
       });
     }
   };
-  addAds("Necklace reel", 45, 180, 3.4);
+  addAds("Necklace reel", 75, 180, 3.4);
   addAds("Festive sale", 28, 220, 0.8);
 
+  const enquiries: Enquiry[] = [];
+  const REASONS = ["Price too high", "Price too high", "Stopped replying", "Stopped replying", "Out of stock", "Delivery too slow"];
+  for (let ago = 75; ago >= 0; ago--) {
+    // The last week is quiet, so the slow-week alert has something to say.
+    const count = ago < 8 ? (ago % 2 ? 1 : 2) : 2 + Math.floor(random() * 3);
+    for (let i = 0; i < count; i++) {
+      const roll = random();
+      const status = ago < 5 && roll < 0.6 ? "open" : roll < 0.42 ? "ordered" : roll < 0.9 ? "lost" : "open";
+      enquiries.push({
+        id: `sample-${ago}-${i}`,
+        enquiry_date: addDays(today, -ago),
+        customer_name: CUSTOMERS[Math.floor(random() * CUSTOMERS.length)],
+        channel: pick([{ name: "Instagram", weight: 4 }, { name: "Ad", weight: 4 }, { name: "WhatsApp", weight: 3 }, { name: "Word of mouth", weight: 1 }]).name,
+        product: pick([...PRODUCTS, { name: "Bridal set", price: 0, weight: 2 }]).name,
+        status,
+        lost_reason: status === "lost" ? REASONS[Math.floor(random() * REASONS.length)] : null,
+      });
+    }
+  }
+
+  // Stock was "counted" two weeks ago. The necklace is always nearly sold out today.
+  const stock_on = addDays(today, -14);
+  const soldSince = (name: string) =>
+    orders.filter((o) => o.status === "active" && o.product === name && o.order_date! > stock_on).reduce((s, o) => s + o.quantity!, 0);
+  const product = (name: string, making: number, packaging: number, shipping: number, other: number, left: number, rivals: number[]): Product => ({
+    id: name,
+    name,
+    price: PRODUCTS.find((p) => p.name === name)!.price,
+    making_cost: making,
+    packaging_cost: packaging,
+    shipping_cost: shipping,
+    other_cost: other,
+    stock: soldSince(name) + left,
+    stock_on,
+    competitors: rivals.map((price, i) => ({
+      id: `${name}-${i}`,
+      competitor: `Shop ${"ABC"[i]}`,
+      price,
+      checked_on: addDays(today, -4 - i * 3),
+    })),
+  });
+
   return {
+    enquiries: enquiries.reverse(),
+    products: [
+      product("Beaded bracelet", 210, 25, 70, 90, 18, [549, 620, 650]),
+      product("Gift box", 1240, 90, 120, 180, 9, [1799, 1899, 2100]),
+      product("Jhumka earrings", 320, 30, 70, 110, 22, [999, 1150, 1299]),
+      product("Layered necklace", 560, 40, 80, 190, 2, [1399, 1550, 1699]),
+      product("Silver anklet", 690, 30, 70, 130, 11, [1099, 1250]),
+    ],
+    adTarget: 2.5,
     name: "Marigold Studio",
     category: "handmade jewellery",
     orders: orders.sort((a, b) => daysBetween(a.order_date!, b.order_date!)),

@@ -53,7 +53,7 @@ export default async function AskPage() {
           )}
         </p>
       </div>
-      <Chat history={history} suggestions={[...READY_QUESTIONS.slice(0, 4), market]} />
+      <Chat history={history} suggestions={[...READY_QUESTIONS.filter((_, i) => [0, 2, 5, 6].includes(i)), market]} />
     </div>
   );
 }

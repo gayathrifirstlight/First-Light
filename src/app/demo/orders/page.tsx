@@ -1,14 +1,18 @@
-import { connection } from "next/server";
+import Link from "next/link";
 import OrdersView from "@/components/shop/OrdersView";
-import { sampleShop } from "@/lib/demo/sampleShop";
-import { todayInIndia } from "@/lib/shop/dates";
+import { visitSample } from "@/lib/demo/visit";
 
 export default async function DemoOrdersPage() {
-  await connection(); // dates are worked out from today
+  const { shop } = await visitSample();
   return (
     <div className="space-y-4">
-      <h1 className="page-title">Orders</h1>
-      <OrdersView orders={sampleShop(todayInIndia()).orders} />
+      <div className="flex items-center justify-between">
+        <h1 className="page-title">Orders</h1>
+        <Link href="/demo/import" className="btn">
+          Import more
+        </Link>
+      </div>
+      <OrdersView orders={shop.orders} />
     </div>
   );
 }

@@ -1,13 +1,10 @@
-import { connection } from "next/server";
 import MonthlyEditor from "@/components/shop/MonthlyEditor";
-import { sampleShop } from "@/lib/demo/sampleShop";
-import { todayInIndia } from "@/lib/shop/dates";
+import { visitSample } from "@/lib/demo/visit";
 import { draftFromRules, lastMonth, monthlyFacts, monthName } from "@/lib/shop/monthly";
 
 export default async function DemoMonthlyPage() {
-  await connection(); // dates are worked out from today
-  const today = todayInIndia();
-  const facts = monthlyFacts(sampleShop(today), today);
+  const { today, shop } = await visitSample();
+  const facts = monthlyFacts(shop, today);
   return (
     <div className="space-y-6">
       <div>

@@ -7,8 +7,9 @@ import Logo from "./Logo";
 /** The top of the public pages. */
 export default async function Header() {
   await connection(); // always render per request (shows who is logged in)
+  const canSignUp = !!supabaseConfig(); // there are no accounts until the database is connected
   let signedIn = false;
-  if (supabaseConfig()) {
+  if (canSignUp) {
     const supabase = await createClient();
     signedIn = !!(await supabase.auth.getUser()).data.user;
   }
@@ -31,6 +32,10 @@ export default async function Header() {
         {signedIn ? (
           <Link href="/dashboard" className="btn">
             Open my shop
+          </Link>
+        ) : !canSignUp ? (
+          <Link href="/demo" className="btn">
+            Try it now
           </Link>
         ) : (
           <>

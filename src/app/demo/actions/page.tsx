@@ -1,16 +1,14 @@
-import { connection } from "next/server";
 import BriefView from "@/components/shop/BriefView";
-import { sampleShop } from "@/lib/demo/sampleShop";
-import { briefFromRules } from "@/lib/shop/brief";
-import { todayInIndia } from "@/lib/shop/dates";
+import { visitSample } from "@/lib/demo/visit";
+
+import { setActionStatus } from "../changes";
 
 export default async function DemoActionsPage() {
-  await connection(); // dates are worked out from today
-  const today = todayInIndia();
+  const { week } = await visitSample();
   return (
     <div className="space-y-6">
       <h1 className="page-title">This week</h1>
-      <BriefView brief={briefFromRules(sampleShop(today), today)} />
+      <BriefView brief={week.content} statuses={week.action_status} onStatus={setActionStatus} />
     </div>
   );
 }

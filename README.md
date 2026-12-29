@@ -21,11 +21,11 @@ open `/demo`, a sample shop with made-up data.
 | Enquiries (`/enquiries`) | A log of everyone who asked: how many became orders, why others didn't buy, what people want, and ad cost per enquiry and order, against the 30 days before. |
 | Prices (`/prices`) | Each product against competitor prices the seller has noted, flagged lower, fair or higher, with cost, margin and stock. Plus a price calculator. |
 | Monthly brief (`/monthly`) | What happened last month, why it matters and what to do. The app works out the facts and Claude words them. Any figure that isn't in the facts is flagged, and nothing is emailed until the seller approves it. |
-| Market (`/market`) | What people ask for, gaps, a competitor tracker with dates checked, and a festival calendar. |
+| Market (`/market`) | The market outside first: trends, competitor moves, what buyers praise and complain about, typical figures beside the seller's own, and past festival peaks. Claude finds these with a web search, once a day at most, and every finding links to its page. Then demand, gaps and a competitor tracker from the seller's own notes. The sample shop's report is made up and says so. Live Instagram, marketplace or Google Trends figures would need those companies' own data. |
 | Growth (`/growth`) | A monthly order goal, repeat customers and a festival planner. |
 | Set up (`/start`) | A checklist that ticks itself off, and an order sheet template. |
 | Ask (`/ask`) | A Claude chat that looks up the seller's own orders and ads, and searches the web for market questions. 40 questions a day per seller. Without an API key it has five ready-made questions. |
-| Sample shop (`/demo`) | Everything above with made-up data. No login, no keys and no AI cost. |
+| Sample shop (`/demo`) | Everything above with made-up data, including a messy order sheet to import. No login, no keys and no AI cost. Visitors can change things; their changes stay in a cookie in their own browser until the end of the day (`src/lib/demo/edits.ts`). Until Supabase is connected, every button and private page opens this instead of sign-up. |
 | Settings (`/settings`) and `/privacy` | Business name and category, "delete all my data", and how data is used. |
 
 Not in the MVP yet: live connections to Shopify, Instagram and Meta Ads (they need each platform's approval or a

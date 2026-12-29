@@ -1,24 +1,32 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import SetupList, { TemplateLink } from "@/components/shop/SetupList";
-import { sampleShop } from "@/lib/demo/sampleShop";
-import { todayInIndia } from "@/lib/shop/dates";
+import { visitSample } from "@/lib/demo/visit";
 import { setupSteps } from "@/lib/shop/growth";
+import { supabaseConfig } from "@/lib/supabase/config";
 
 export default async function DemoStartPage() {
-  await connection();
-  const empty = { ...sampleShop(todayInIndia()), category: null, orders: [], ads: [], enquiries: [], products: [], orderGoal: null };
+  const { shop, edits } = await visitSample();
+  // As a new founder sees it: only what this visitor has tried is ticked off.
+  const fresh = {
+    ...shop,
+    orders: edits.orders.length ? shop.orders : [],
+    enquiries: edits.enquiries.length ? shop.enquiries : [],
+    products: edits.products.length || edits.prices.length ? shop.products : [],
+    orderGoal: edits.goal ?? null,
+  };
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="page-title">Setting up your own shop</h1>
-        <p className="text-muted">This is the checklist a new founder gets. It ticks itself off as they go.</p>
+        <h1 className="page-title">Setting up a shop</h1>
+        <p className="text-muted">The checklist a new founder gets. Try a step and it ticks itself off.</p>
       </div>
-      <SetupList steps={setupSteps(empty, true)} links={false} />
+      <SetupList steps={setupSteps(fresh, true)} base="/demo" />
       <TemplateLink />
-      <Link href="/signup" className="btn">
-        Start with my own data
-      </Link>
+      {supabaseConfig() && (
+        <Link href="/signup" className="btn">
+          Start with my own data
+        </Link>
+      )}
     </div>
   );
 }

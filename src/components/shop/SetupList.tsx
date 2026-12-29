@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SetupStep } from "@/lib/shop/growth";
 
-export default function SetupList({ steps, links = true }: { steps: SetupStep[]; links?: boolean }) {
+export default function SetupList({ steps, base = "" }: { steps: SetupStep[]; base?: "" | "/demo" }) {
   return (
     <ol className="card divide-y divide-line p-0 sm:p-0">
       {steps.map((s, i) => (
@@ -12,7 +12,7 @@ export default function SetupList({ steps, links = true }: { steps: SetupStep[];
             {s.done ? <span aria-label="Done">✓</span> : i + 1}
           </span>
           <div className="text-sm">
-            <p className="font-medium">{links && !s.done ? <Link href={s.href} className="text-brand underline">{s.title}</Link> : s.title}</p>
+            <p className="font-medium">{!s.done ? <Link href={`${base}${s.href}`} className="text-brand underline">{s.title}</Link> : s.title}</p>
             <p className="text-muted">{s.detail}</p>
           </div>
         </li>

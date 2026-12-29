@@ -16,8 +16,9 @@ export default function AuthForm({ mode, action, next, initialError }: Props) {
   const isSignup = mode === "signup";
 
   return (
-    <form action={formAction} className="card mx-auto max-w-sm space-y-4">
-      <h1 className="text-xl font-semibold">{isSignup ? "Create your First Light account" : "Log in"}</h1>
+    <form action={formAction} className="card mx-auto max-w-md space-y-4 bg-white/75 sm:p-8">
+      <span aria-hidden className="orb mx-auto block size-16" />
+      <h1 className="text-center text-2xl font-medium tracking-tight">{isSignup ? "Create your First Light account" : "Log in"}</h1>
       {isSignup && (
         <label className="block text-sm">
           Business name

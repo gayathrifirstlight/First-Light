@@ -10,7 +10,7 @@ export default async function DemoPricesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Prices</h1>
+        <h1 className="page-title">Prices</h1>
         <p className="text-muted">Your price against others, and what each sale leaves you.</p>
       </div>
       <PriceCalculator />

@@ -3,11 +3,11 @@ import type { SetupStep } from "@/lib/shop/growth";
 
 export default function SetupList({ steps, links = true }: { steps: SetupStep[]; links?: boolean }) {
   return (
-    <ol className="card divide-y divide-line p-0">
+    <ol className="card divide-y divide-line p-0 sm:p-0">
       {steps.map((s, i) => (
-        <li key={s.title} className="flex items-start gap-3 px-4 py-3">
+        <li key={s.title} className="flex items-start gap-4 px-5 py-4">
           <span
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${s.done ? "bg-green-100 text-green-900" : "bg-subtle"}`}
+            className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${s.done ? "bg-[#d3f1e0] text-[#0e5a36]" : "bg-white"}`}
           >
             {s.done ? <span aria-label="Done">✓</span> : i + 1}
           </span>

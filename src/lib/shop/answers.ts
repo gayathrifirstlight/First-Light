@@ -19,6 +19,22 @@ export const READY_QUESTIONS = [
   "Are my prices right?",
 ] as const;
 
+/** An answer, with a message to copy where the question leads to one. */
+export type ReadyReply = { text: string; message?: string };
+
+const LEADS_TO: Record<string, string> = { [READY_QUESTIONS[3]]: "unpaid", [READY_QUESTIONS[5]]: "asked-not-bought" };
+
+export function readyReply(question: string, shop: Shop, today: string): ReadyReply | null {
+  const text = readyAnswer(question, shop, today);
+  if (text === null) return null;
+  const message = LEADS_TO[question] && findActions(shop, today).find((a) => a.id === LEADS_TO[question])?.message;
+  return message ? { text, message } : { text };
+}
+
+/** Every ready-made question with its answer, for the sample shop. */
+export const readyReplies = (shop: Shop, today: string): Record<string, ReadyReply> =>
+  Object.fromEntries(READY_QUESTIONS.map((q) => [q, readyReply(q, shop, today)!]));
+
 /** Answers in simple markdown (bold and "- " lists), or null if it isn't a ready-made question. */
 export function readyAnswer(question: string, shop: Shop, today: string): string | null {
   const month = { from: addDays(today, -29), to: today }; // the same 30 days as the overview

@@ -11,7 +11,7 @@ export default async function DemoTodayPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Today</h1>
+        <h1 className="page-title">How yesterday went</h1>
         <p className="text-muted">With your own shop, this can also come by email every day {DAILY_TIME}.</p>
       </div>
       <DailyView update={dailyUpdate(sampleShop(today), today, null)} base="/demo" />

@@ -9,7 +9,7 @@ export default async function DemoMarketPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Market</h1>
+        <h1 className="page-title">Market</h1>
         <p className="text-muted">What your buyers want, what others charge, and what&apos;s coming up.</p>
       </div>
       <MarketView shop={sampleShop(today)} today={today} base="/demo" />

@@ -7,6 +7,7 @@ import { summarise } from "@/lib/shop/insights";
 import { missYou } from "@/lib/shop/messages";
 import { stockLeft } from "@/lib/shop/prices";
 import type { Shop } from "@/lib/shop/types";
+import { bandTitle, PictureBand } from "./Picture";
 import ReadyMessage from "./ReadyMessage";
 
 const QUIET_AFTER = 30;
@@ -23,12 +24,12 @@ export default function GrowthView({ shop, today, goalForm }: { shop: Shop; toda
 
   return (
     <div className="space-y-6">
-      <section className="card space-y-3">
-        <h2 className="text-lg font-semibold">This month&apos;s goal</h2>
+      <PictureBand art="ember">
+        <h2 className="text-sm">This month&apos;s goal</h2>
         {goal ? (
           <>
-            <p>
-              <strong className="text-2xl">{goal.orders}</strong> of {goal.goal} orders
+            <p className={bandTitle}>
+              {goal.orders} of {goal.goal} orders
             </p>
             <div
               role="progressbar"
@@ -36,25 +37,25 @@ export default function GrowthView({ shop, today, goalForm }: { shop: Shop; toda
               aria-valuenow={goal.percent}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-3 overflow-hidden rounded-full bg-subtle"
+              className="h-5 overflow-hidden rounded-full border-4 border-white bg-white"
             >
-              <div className="h-full rounded-full bg-brand" style={{ width: `${goal.percent}%` }} />
+              <div className="h-full rounded-full bg-linear-to-r from-[#ffb26b] to-[#e2603f]" style={{ width: `${goal.percent}%` }} />
             </div>
-            <p className="text-sm text-muted">
+            <p className="text-sm">
               {goal.orders >= goal.goal
                 ? "You've reached it."
                 : `${goal.goal - goal.orders} to go, with ${goal.daysLeft === 0 ? "today the last day" : `${goal.daysLeft} ${goal.daysLeft === 1 ? "day" : "days"} left after today`}.${goal.onCourseFor === null ? "" : ` At this pace you'd end the month on about ${goal.onCourseFor}.`}`}
             </p>
           </>
         ) : (
-          <p className="text-sm text-muted">Pick how many orders you&apos;d like in a month, and see how you&apos;re doing against it.</p>
+          <p className={bandTitle}>Pick how many orders you&apos;d like in a month, and see how you&apos;re doing against it.</p>
         )}
         {goalForm}
-      </section>
+      </PictureBand>
 
       <section className="card space-y-3">
         <div>
-          <h2 className="text-lg font-semibold">Repeat customers</h2>
+          <h2 className="section-title">Repeat customers</h2>
           <p className="text-sm text-muted">
             {regulars.length === 0
               ? "People who order twice or more will show up here."
@@ -78,11 +79,11 @@ export default function GrowthView({ shop, today, goalForm }: { shop: Shop; toda
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold">Festival planner</h2>
+          <h2 className="section-title">Festival planner</h2>
           <p className="text-sm text-muted">Working back from each date. The gaps are a rule of thumb, so change them to suit how long you take.</p>
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
-          {festivalPlans(today).map((f) => (
+        <div className="grid gap-3.5 md:grid-cols-2">
+          {festivalPlans(today, 4).map((f) => (
             <article key={f.date} className="card space-y-3">
               <h3 className="font-semibold">
                 {f.name} <span className="font-normal text-muted">around {shortDate(f.date)}</span>

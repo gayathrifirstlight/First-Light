@@ -2,6 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import type { ActionStatus, Brief } from "@/lib/shop/brief";
+import { ARTS } from "./Picture";
 import ReadyMessage from "./ReadyMessage";
 import Stake from "./Stake";
 
@@ -34,7 +35,7 @@ export default function BriefView({
   return (
     <div className="space-y-6">
       <section className="card space-y-3">
-        <p className="text-lg font-medium">{brief.headline}</p>
+        <p className="text-xl leading-snug font-medium tracking-tight">{brief.headline}</p>
         {brief.changes.length > 0 && (
           <ul className="list-disc space-y-1 pl-5 text-muted">
             {brief.changes.map((c) => (
@@ -45,38 +46,49 @@ export default function BriefView({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Worth doing this week</h2>
+        <h2 className="section-title">Worth doing this week</h2>
         {brief.actions.length === 0 && <p className="text-muted">Nothing stands out this week.</p>}
-        {brief.actions.map((a) => {
+        {brief.actions.map((a, i) => {
           const status = shown[a.id];
           return (
-            <article key={a.id} className={`card space-y-2 ${status ? "opacity-60" : ""}`}>
-              <h3 className="font-semibold">{a.title}</h3>
-              <Stake stake={a.stake} />
-              <p className="text-sm">{a.why}</p>
-              <p className="text-sm text-muted">{a.how}</p>
-              {a.message && !status && <ReadyMessage message={a.message} />}
-              {onStatus && (
-                <div className="flex items-center gap-2 pt-1">
-                  {status ? (
-                    <>
-                      <span className="text-sm">{status === "done" ? "✓ Done" : "Dismissed"}</span>
-                      <button className="text-sm text-brand underline" onClick={() => mark(a.id, null)}>
-                        Undo
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button className="btn-secondary py-1" onClick={() => mark(a.id, "done")}>
-                        Done
-                      </button>
-                      <button className="btn-secondary py-1" onClick={() => mark(a.id, "dismissed")}>
-                        Not for me
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
+            <article
+              key={a.id}
+              id={a.id}
+              className={`card scroll-mt-6 overflow-hidden p-0 target:ring-2 target:ring-glow sm:grid sm:grid-cols-[13rem_1fr] sm:p-0 ${status ? "opacity-60" : ""}`}
+            >
+              <div
+                className="flex min-h-32 items-center justify-center bg-cover bg-center p-4"
+                style={{ backgroundImage: `url(/art/${ARTS[i % ARTS.length]}.webp)` }}
+              >
+                <Stake stake={a.stake} />
+              </div>
+              <div className="space-y-2 p-5">
+                <h3 className="text-lg leading-snug font-medium">{a.title}</h3>
+                <p className="text-sm">{a.why}</p>
+                <p className="text-sm text-muted">{a.how}</p>
+                {a.message && !status && <ReadyMessage message={a.message} />}
+                {onStatus && (
+                  <div className="flex items-center gap-2 pt-1">
+                    {status ? (
+                      <>
+                        <span className="text-sm">{status === "done" ? "✓ Done" : "Dismissed"}</span>
+                        <button className="text-sm text-brand underline" onClick={() => mark(a.id, null)}>
+                          Undo
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="btn-secondary" onClick={() => mark(a.id, "done")}>
+                          Done
+                        </button>
+                        <button className="btn-secondary" onClick={() => mark(a.id, "dismissed")}>
+                          Not for me
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </article>
           );
         })}

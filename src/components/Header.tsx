@@ -1,52 +1,48 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { signOut } from "@/app/auth/actions";
-import { isDemoAccount } from "@/lib/demo/account";
-import NavLinks from "./NavLinks";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import Logo from "./Logo";
 
+/** The top of the public pages. */
 export default async function Header() {
   await connection(); // always render per request (shows who is logged in)
-  let email: string | null = null;
+  let signedIn = false;
   if (supabaseConfig()) {
     const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    email = data.user?.email ?? null;
+    signedIn = !!(await supabase.auth.getUser()).data.user;
   }
 
   return (
-    <header className="border-b border-line bg-surface">
-      <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-sm">
-        <Link href={email ? "/dashboard" : "/"} className="text-base font-semibold text-brand">
-          First Light
+    <header className="mx-auto flex max-w-[77.5rem] items-center gap-2 py-5 sm:gap-3">
+      <Logo href="/" />
+      <nav className="mx-auto hidden gap-2 md:flex" aria-label="First Light">
+        <Link href="/#what-it-does" className="pill">
+          What it does
         </Link>
-        {email ? (
-          <>
-            <NavLinks base="" />
-            <Link href="/import">Import</Link>
-            <Link href="/settings">Settings</Link>
-            <form action={signOut} className="ml-auto flex items-center gap-3">
-              <span className="hidden text-muted sm:inline">{email}</span>
-              <button className="btn-secondary py-1">Log out</button>
-            </form>
-          </>
+        <Link href="/demo" className="pill">
+          Sample shop
+        </Link>
+        <Link href="/privacy" className="pill">
+          Your data
+        </Link>
+      </nav>
+      <div className="ml-auto flex gap-2 md:ml-0">
+        {signedIn ? (
+          <Link href="/dashboard" className="btn">
+            Open my shop
+          </Link>
         ) : (
-          <div className="ml-auto flex gap-3">
-            <Link href="/login" className="btn-secondary py-1">
+          <>
+            <Link href="/login" className="btn-secondary px-4 sm:px-5">
               Log in
             </Link>
-            <Link href="/signup" className="btn py-1">
+            <Link href="/signup" className="btn px-4 sm:px-6">
               Sign up
             </Link>
-          </div>
+          </>
         )}
-      </nav>
-      {email && isDemoAccount({ email }) && (
-        <p className="bg-subtle px-4 py-2 text-center text-sm">
-          This is a shared demo login with a made-up shop. Please don&apos;t type anything private in the chat.
-        </p>
-      )}
+      </div>
     </header>
   );
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { supabaseConfig } from "./config";
 
 /** Supabase client for server components, server actions and route handlers. */
@@ -27,12 +28,12 @@ export async function createClient() {
   });
 }
 
-/** The signed-in seller, or a redirect to the login page. */
-export async function requireUser() {
+/** The signed-in seller, or a redirect to the login page. Asked once per page load, however many parts need it. */
+export const requireUser = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   return { supabase, user };
-}
+});
